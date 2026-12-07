@@ -7,37 +7,33 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.helloworld_java.feature.efficiency.EfficiencyViewModel;
 import com.example.helloworld_java.R;
+import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
+/**
+ * 效率页的“显示层”。
+ *
+ * <p>它现在只做三件事：把布局上的控件找出来、把 ViewModel 的状态画到控件上、
+ * 把按钮点击转发给 ViewModel。计时器、记录写入、统计查询全部在
+ * {@link EfficiencyViewModel} 里，所以本类没有任何可丢失的业务状态。</p>
+ */
 public class EfficiencyFragment extends Fragment {
 
     private Button btnStartFocus;
     private TextView tvTodayTomatoCount, tvTodayDuration;
-    private TextView tvTotalTomatoCount, tvTotalDuration, tvAverageDailyDuration,tvStreakDays;
+    private TextView tvTotalTomatoCount, tvTotalDuration, tvAverageDailyDuration, tvStreakDays;
     private TextView tvBestRecord, tvTodayRecords;
 
-    private Runnable timerTask;
-    private int secondsElapsed = 0;
-    private boolean isRunning = false;
-    private static final int TOMATO_TIME = 25 * 60; // 25分钟
-
-    // ViewModel
     private EfficiencyViewModel viewModel;
-
-    // 日期格式
-    private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-    private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
 
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
@@ -52,7 +48,7 @@ public class EfficiencyFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        loadStatistics();
+        viewModel.loadStatistics();
     }
 
     private void initViews(View view) {
@@ -64,13 +60,12 @@ public class EfficiencyFragment extends Fragment {
         tvStreakDays = view.findViewById(R.id.tv_streak_days);
         tvBestRecord = view.findViewById(R.id.tv_best_record);
         tvTodayRecords = view.findViewById(R.id.tv_today_records);
-        tvAverageDailyDuration=view.findViewById(R.id.tv_avg_daily_duration);
+        tvAverageDailyDuration = view.findViewById(R.id.tv_avg_daily_duration);
     }
 
     private void initViewModel() {
-        viewModel = new ViewModelProvider(this).get(EfficiencyViewModel.class);
-
-        // 观察数据变化
+        // 取 Activity 作用域的 ViewModel：切 Tab 时 Fragment 的 View 会销毁，但这个对象不会
+        viewModel = new ViewModelProvider(requireActivity()).get(EfficiencyViewModel.class);
         observeData();
     }
 
@@ -89,15 +84,13 @@ public class EfficiencyFragment extends Fragment {
         });
         viewModel.getStreakDays().observe(getViewLifecycleOwner(), days -> {
             if (days != null) {
-                String streakText = getString(R.string.streak_days, days);
-                tvStreakDays.setText(streakText);
+                tvStreakDays.setText(getString(R.string.streak_days, days));
             }
         });
         viewModel.getTodayRecords().observe(getViewLifecycleOwner(), this::updateTodayRecords);
         viewModel.getBestDayRecord().observe(getViewLifecycleOwner(), best -> {
             if (best != null && best.count > 0) {
-                String bestRecordText = getString(R.string.best_record_count, best.count);
-                tvBestRecord.setText(bestRecordText);
+                tvBestRecord.setText(getString(R.string.best_record_count, best.count));
             }
         });
         viewModel.getAverageDailyDuration().observe(getViewLifecycleOwner(), averageDuration -> {
@@ -107,102 +100,44 @@ public class EfficiencyFragment extends Fragment {
                 tvAverageDailyDuration.setText("0分钟");
             }
         });
-    }
 
-    private void setupButton() {
-        btnStartFocus.setOnClickListener(v -> {
-            if (isRunning) {
-                stopTomato();
-            } else {
-                startTomato();
+        // 计时器状态
+        viewModel.getElapsedSeconds().observe(getViewLifecycleOwner(), seconds -> renderTimer());
+        viewModel.isRunning().observe(getViewLifecycleOwner(), running -> renderTimer());
+
+        // 一次性提示消息
+        viewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
+            String text = event == null ? null : event.getContentIfNotHandled();
+            if (text != null && getContext() != null) {
+                Toast.makeText(getContext(), text, Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    private void startTomato() {
-        isRunning = true;
-        secondsElapsed = 0;
-        btnStartFocus.setText(R.string.timer_initial_text);
-        btnStartFocus.setBackgroundColor(0xFFFF5722); // 红色
-        timerTask = new Runnable() {
-            @Override
-            public void run() {
-                secondsElapsed++;
-                updateTimerText();
-                if (secondsElapsed >= TOMATO_TIME) {
-                    completeTomato();
-                } else {
-                    btnStartFocus.postDelayed(this, 1000);
-                }
-            }
-        };
-        btnStartFocus.post(timerTask);
-        Toast.makeText(getContext(), "专注开始", Toast.LENGTH_SHORT).show();
+    private void setupButton() {
+        btnStartFocus.setOnClickListener(v -> viewModel.toggleTimer());
     }
 
-    private void stopTomato() {
-        if (!isRunning) return;
-        isRunning = false;
+    /** 把 ViewModel 里的两个状态（是否在跑、已过秒数）画到按钮上 */
+    private void renderTimer() {
+        Boolean runningValue = viewModel.isRunning().getValue();
+        Integer secondsValue = viewModel.getElapsedSeconds().getValue();
 
-        if (timerTask != null) {
-            btnStartFocus.removeCallbacks(timerTask);
-            timerTask = null;
-        }
+        boolean running = runningValue != null && runningValue;
+        int seconds = secondsValue == null ? 0 : secondsValue;
 
-        int minutes = secondsElapsed / 60;
-        if (minutes >= 5) {
-            saveRecord(minutes, false);
-            Toast.makeText(getContext(), "专注" + minutes + "分钟", Toast.LENGTH_SHORT).show();
+        if (running) {
+            btnStartFocus.setText(String.format(Locale.getDefault(),
+                    "%02d:%02d", seconds / 60, seconds % 60));
+            btnStartFocus.setBackgroundColor(0xFFFF5722);
         } else {
-            Toast.makeText(getContext(), "时间太短", Toast.LENGTH_SHORT).show();
+            btnStartFocus.setText(R.string.start_tomato_clock);
+            btnStartFocus.setBackgroundColor(0xFF4CAF50);
         }
-
-        resetButton();
-        loadStatistics();
-    }
-
-    private void completeTomato() {
-        if (!isRunning) return;
-        isRunning = false;
-
-        if (timerTask != null) {
-            btnStartFocus.removeCallbacks(timerTask);
-            timerTask = null;
-        }
-
-        saveRecord(25, true);
-        Toast.makeText(getContext(), "完成一个番茄钟！", Toast.LENGTH_LONG).show();
-        resetButton();
-        loadStatistics();
-    }
-    private void saveRecord(int minutes, boolean completed) {
-        TomatoRecord record = new TomatoRecord();
-        record.setRecordDate(dateFormat.format(new Date()));
-        record.setStartTime(timeFormat.format(new Date(System.currentTimeMillis() - minutes * 60 * 1000L)));
-        record.setEndTime(timeFormat.format(new Date()));
-        record.setDuration(minutes * 60 * 1000L);
-        record.setStatus(completed ? TomatoRecord.STATUS_COMPLETED : TomatoRecord.STATUS_INTERRUPTED);
-        viewModel.saveRecord(record);
-    }
-    private void resetButton() {
-        btnStartFocus.setText("开始专注");
-        btnStartFocus.setBackgroundColor(0xFF4CAF50); // 绿色
-    }
-    private void updateTimerText() {
-        int minutes = secondsElapsed / 60;
-        int seconds = secondsElapsed % 60;
-        btnStartFocus.setText(String.format(Locale.getDefault(),"%02d:%02d", minutes, seconds));
-    }
-
-
-//今日记录，保存记录时的线程切换
-
-    private void loadStatistics() {
-        viewModel.loadStatistics();
     }
 
     private void updateTodayRecords(List<TomatoRecord> records) {
-        if (records == null||records.isEmpty()) {
+        if (records == null || records.isEmpty()) {
             tvTodayRecords.setText("暂无记录");
             return;
         }
@@ -218,8 +153,8 @@ public class EfficiencyFragment extends Fragment {
                     .append("分钟")
                     .append("\n");
         }
-        if(sb.length()>0){
-            sb.deleteCharAt(sb.length()-1);
+        if (sb.length() > 0) {
+            sb.deleteCharAt(sb.length() - 1);
         }
         tvTodayRecords.setText(sb.toString());
     }
@@ -233,15 +168,5 @@ public class EfficiencyFragment extends Fragment {
             long mins = minutes % 60;
             return hours + "小时" + mins + "分钟";
         }
-    }
-
-    @Override
-    public void onDestroy() {
-        super.onDestroy();
-        if (btnStartFocus != null && timerTask != null) {
-            btnStartFocus.removeCallbacks(timerTask);
-        }
-        timerTask = null;
-        isRunning = false;
     }
 }

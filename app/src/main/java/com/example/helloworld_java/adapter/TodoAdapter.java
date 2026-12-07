@@ -6,29 +6,62 @@ import android.view.ViewGroup;
 import android.widget.CheckBox;
 import android.widget.ImageView;
 import android.widget.TextView;
+
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 
 import java.text.SimpleDateFormat;
-import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
-public class TodoAdapter extends RecyclerView.Adapter<TodoAdapter.TaskViewHolder> {
+/**
+ * 待办列表适配器。
+ *
+ * <p>继承 {@link ListAdapter} 而不是裸的 RecyclerView.Adapter：
+ * 调用方只需 {@code submitList(新列表)}，DiffUtil 会在后台线程比较新旧列表，
+ * 只刷新真正变化的行，并自带增删动画。</p>
+ */
+public class TodoAdapter extends ListAdapter<TodoTask, TodoAdapter.TaskViewHolder> {
 
-    private final List<TodoTask> taskList;
-    private final OnTaskClickListener listener;
-    private final SimpleDateFormat dateFormat = new SimpleDateFormat("MM月dd日 HH:mm", Locale.CHINA);
+    /** 告诉 DiffUtil：什么算“同一个任务”，什么算“内容没变” */
+    private static final DiffUtil.ItemCallback<TodoTask> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<TodoTask>() {
+                @Override
+                public boolean areItemsTheSame(@NonNull TodoTask oldItem, @NonNull TodoTask newItem) {
+                    // 同一个 id = 同一个任务（即使位置变了、内容变了）
+                    return oldItem.getId() == newItem.getId();
+                }
+
+                @Override
+                public boolean areContentsTheSame(@NonNull TodoTask oldItem, @NonNull TodoTask newItem) {
+                    // 所有显示在界面上的字段都要比，漏一个就会出现“数据变了但界面没变”
+                    return oldItem.isCompleted() == newItem.isCompleted()
+                            && oldItem.isHasReminder() == newItem.isHasReminder()
+                            && oldItem.getPriority() == newItem.getPriority()
+                            && Objects.equals(oldItem.getTitle(), newItem.getTitle())
+                            && Objects.equals(oldItem.getDescription(), newItem.getDescription())
+                            && Objects.equals(oldItem.getCategory(), newItem.getCategory())
+                            && Objects.equals(oldItem.getDueDate(), newItem.getDueDate())
+                            && Objects.equals(oldItem.getReminderTime(), newItem.getReminderTime());
+                }
+            };
 
     public interface OnTaskClickListener {
         void onTaskClick(TodoTask task);
+
         void onTaskComplete(TodoTask task, boolean isCompleted);
     }
 
-    public TodoAdapter(List<TodoTask> taskList, OnTaskClickListener listener) {
-        this.taskList = taskList;
+    private final OnTaskClickListener listener;
+    private final SimpleDateFormat dateFormat = new SimpleDateFormat("MM月dd日 HH:mm", Locale.CHINA);
+
+    public TodoAdapter(OnTaskClickListener listener) {
+        super(DIFF_CALLBACK);
         this.listener = listener;
     }
 
@@ -41,13 +74,7 @@ public class TodoAdapter extends RecyclerView.Adapter<TodoAdapter.TaskViewHolder
 
     @Override
     public void onBindViewHolder(@NonNull TaskViewHolder holder, int position) {
-        TodoTask task = taskList.get(position);
-        holder.bind(task);
-    }
-
-    @Override
-    public int getItemCount() {
-        return taskList.size();
+        holder.bind(getItem(position));
     }
 
     public class TaskViewHolder extends RecyclerView.ViewHolder {
@@ -63,7 +90,7 @@ public class TodoAdapter extends RecyclerView.Adapter<TodoAdapter.TaskViewHolder
             super(itemView);
             cbCompleted = itemView.findViewById(R.id.cb_completed);
             tvTaskTitle = itemView.findViewById(R.id.tv_task_title);
-            tvTaskCategory=itemView.findViewById(R.id.tv_task_category);
+            tvTaskCategory = itemView.findViewById(R.id.tv_task_category);
             tvTaskDescription = itemView.findViewById(R.id.tv_task_description);
             tvDueDate = itemView.findViewById(R.id.tv_due_date);
             ivPriority = itemView.findViewById(R.id.iv_priority);
@@ -73,17 +100,24 @@ public class TodoAdapter extends RecyclerView.Adapter<TodoAdapter.TaskViewHolder
 
         private void setupClickListeners() {
             itemView.setOnClickListener(v -> {
-                if (listener != null) {
-                    listener.onTaskClick(taskList.get(getBindingAdapterPosition()));
-                }
-            });
-            cbCompleted.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (listener != null) {
-                    listener.onTaskComplete(taskList.get(getBindingAdapterPosition()), isChecked);
+                int position = getBindingAdapterPosition();
+                if (listener != null && position != RecyclerView.NO_POSITION) {
+                    listener.onTaskClick(getItem(position));
                 }
             });
         }
+
         public void bind(TodoTask task) {
+            // 先摘掉监听，避免复用时 setChecked 触发一次假的“完成”回调
+            cbCompleted.setOnCheckedChangeListener(null);
+            cbCompleted.setChecked(task.isCompleted());
+            cbCompleted.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                int position = getBindingAdapterPosition();
+                if (listener != null && position != RecyclerView.NO_POSITION) {
+                    listener.onTaskComplete(getItem(position), isChecked);
+                }
+            });
+
             tvTaskTitle.setText(task.getTitle());
             tvTaskDescription.setText(task.getDescription());
             if (task.getDueDate() != null) {
@@ -91,7 +125,6 @@ public class TodoAdapter extends RecyclerView.Adapter<TodoAdapter.TaskViewHolder
             } else {
                 tvDueDate.setText("无截止日期");
             }
-            cbCompleted.setChecked(task.isCompleted());
             setPriorityColor(task.getPriority());
             ivReminder.setVisibility(task.isHasReminder() ? View.VISIBLE : View.GONE);
             if (task.getCategory() != null && !task.getCategory().isEmpty()) {
@@ -100,17 +133,11 @@ public class TodoAdapter extends RecyclerView.Adapter<TodoAdapter.TaskViewHolder
             } else {
                 tvTaskCategory.setVisibility(View.GONE);
             }
-            if (task.isCompleted()) {
-                tvTaskTitle.setAlpha(0.5f);
-                tvTaskDescription.setAlpha(0.5f);
-                tvDueDate.setAlpha(0.5f);
-                tvTaskCategory.setAlpha(0.5f);
-            } else {
-                tvTaskTitle.setAlpha(1.0f);
-                tvTaskDescription.setAlpha(1.0f);
-                tvDueDate.setAlpha(1.0f);
-                tvTaskCategory.setAlpha(1.0f);
-            }
+            float alpha = task.isCompleted() ? 0.5f : 1.0f;
+            tvTaskTitle.setAlpha(alpha);
+            tvTaskDescription.setAlpha(alpha);
+            tvDueDate.setAlpha(alpha);
+            tvTaskCategory.setAlpha(alpha);
         }
 
         private void setPriorityColor(int priority) {

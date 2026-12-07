@@ -69,4 +69,22 @@ public class TodoTask {
 
     public boolean isHasReminder() { return hasReminder; }
     public void setHasReminder(boolean hasReminder) { this.hasReminder = hasReminder; }
+
+    /**
+     * 复制一份任务对象。
+     *
+     * <p>为什么要复制：DiffUtil 判断「内容有没有变」靠的是比较新旧两个对象。
+     * 如果直接改列表里那个对象的字段（in-place 修改），旧对象在被比较前就已经变成新值了，
+     * DiffUtil 会认为“没变化”，界面就不会刷新。所以编辑/勾选前先复制，
+     * 列表里的对象保持不动，交给数据库返回新对象。</p>
+     */
+    public TodoTask copy() {
+        TodoTask copy = new TodoTask(title, description, dueDate, priority, category);
+        copy.setId(id);
+        copy.setReminderTime(reminderTime);
+        copy.setCompleted(isCompleted);
+        copy.setCreateTime(createTime);
+        copy.setHasReminder(hasReminder);
+        return copy;
+    }
 }

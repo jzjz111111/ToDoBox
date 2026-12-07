@@ -1,56 +1,60 @@
 package com.example.helloworld_java.ui.fragment;
-import android.content.Context;
+
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 
-import android.Manifest;
-import android.content.pm.PackageManager;
-import android.widget.Toast;
-import androidx.core.content.ContextCompat;
-
-import com.example.helloworld_java.ui.dialog.AddTaskDialog;
-import com.example.helloworld_java.data.local.database.AppDatabase;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.adapter.TodoAdapter;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.ui.activity.WebViewActivity;
-import com.example.helloworld_java.utils.NotificationHelper;
+import com.example.helloworld_java.ui.dialog.AddTaskDialog;
+import com.example.helloworld_java.viewmodel.HomeViewModel;
 
+/**
+ * 待办列表界面。
+ *
+ * <p>经过 MVVM 改造后，这里只剩下三类代码：</p>
+ * <ol>
+ *   <li>找控件、注册点击；</li>
+ *   <li>观察 {@link HomeViewModel#getUiState()}，把状态画到界面上；</li>
+ *   <li>把用户操作转发给 ViewModel。</li>
+ * </ol>
+ *
+ * <p>数据库、线程、刷新逻辑全部不在这里了。</p>
+ */
 public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickListener {
 
     private RecyclerView recyclerTasks;
     private TodoAdapter todoAdapter;
-    private List<TodoTask> taskList;
     private ImageButton btnAddTask;
     private ImageButton btnSearch;
     private Button btnAddFirstTask;
-    private TextView tvPendingCount, tvCompletedCount;
+    private TextView tvPendingCount;
+    private TextView tvCompletedCount;
     private View layoutEmpty;
-    private AppDatabase appDatabase;
-    private final Executor mExecutor = Executors.newSingleThreadExecutor();
-    private final Handler mMainHandler = new Handler(Looper.getMainLooper());
+
+    private HomeViewModel viewModel;
+
     private ActivityResultLauncher<String> requestNotificationPermissionLauncher;
 
     @Override
@@ -66,141 +70,89 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
         );
     }
 
+    @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_home, container, false);
         initViews(view);
-        bindButtonClick();
+        bindButtonClicks();
         setupRecyclerView();
-        loadTasks();
         return view;
     }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
+        observeViewModel();
         checkNotificationPermission();
     }
+
     private void initViews(View view) {
         recyclerTasks = view.findViewById(R.id.recycler_tasks);
         btnAddTask = view.findViewById(R.id.btn_add_task);
-        btnSearch=view.findViewById(R.id.btn_search);
-        btnAddFirstTask=view.findViewById(R.id.btn_add_first_task);
+        btnSearch = view.findViewById(R.id.btn_search);
+        btnAddFirstTask = view.findViewById(R.id.btn_add_first_task);
         tvPendingCount = view.findViewById(R.id.tv_pending_count);
         tvCompletedCount = view.findViewById(R.id.tv_completed_count);
         layoutEmpty = view.findViewById(R.id.layout_empty);
-        appDatabase = AppDatabase.getInstance(requireContext());
-        taskList = new ArrayList<>();
     }
-    private void bindButtonClick(){
+
+    private void bindButtonClicks() {
         btnAddTask.setOnClickListener(v -> showAddTaskDialog());
         btnAddFirstTask.setOnClickListener(v -> showAddTaskDialog());
-        btnSearch.setOnClickListener(v -> {
-            Intent intent=new Intent(requireContext(), WebViewActivity.class);
-            startActivity(intent);
-        });
+        btnSearch.setOnClickListener(v -> startActivity(new Intent(requireContext(), WebViewActivity.class)));
     }
 
     private void setupRecyclerView() {
-        todoAdapter = new TodoAdapter(taskList, this);
+        todoAdapter = new TodoAdapter(this);
         recyclerTasks.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerTasks.setAdapter(todoAdapter);
     }
 
+    /** 唯一的渲染入口：状态变了就重画，不再手动 loadTasks() */
+    private void observeViewModel() {
+        viewModel.getUiState().observe(getViewLifecycleOwner(), state -> {
+            todoAdapter.submitList(state.tasks);
+            tvPendingCount.setText(String.valueOf(state.pendingCount));
+            tvCompletedCount.setText(String.valueOf(state.completedCount));
 
+            boolean empty = state.isEmpty();
+            layoutEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+            recyclerTasks.setVisibility(empty ? View.GONE : View.VISIBLE);
+        });
+    }
+
+    /* ---------------- 列表交互 ---------------- */
 
     @Override
     public void onTaskClick(TodoTask task) {
-        showEditTaskDialog(task);
+        AddTaskDialog dialog = new AddTaskDialog();
+        // 传副本：对话框会改字段，别把列表里正在被 DiffUtil 比较的对象改脏
+        dialog.setTaskToEdit(task.copy());
+        dialog.setOnTaskSavedListener(viewModel::saveTask);
+        dialog.show(getParentFragmentManager(), "EditTaskDialog");
     }
 
     @Override
     public void onTaskComplete(TodoTask task, boolean isCompleted) {
-        task.setCompleted(isCompleted);
-        updateTask(task);
+        viewModel.setCompleted(task, isCompleted);
     }
 
-    private void updateTask(TodoTask task) {
-        Context context = requireContext().getApplicationContext();
-        mExecutor.execute(()->{
-            appDatabase.todoTaskDao().update(task);
-            if (task.isCompleted() || task.getReminderTime() == null
-                    || !task.getReminderTime().after(new Date())) {
-                NotificationHelper.cancelNotification(context, task.getId());
-            } else {
-                NotificationHelper.scheduleNotification(context, task);
-            }
-            mMainHandler.post(this::loadTasks);
-        });
-    }
-
-    private void showEditTaskDialog(TodoTask task) {
-        AddTaskDialog dialog = new AddTaskDialog();
-        dialog.setTaskToEdit(task);
-        dialog.setOnTaskSavedListener(this::updateTask);
-        dialog.show(getParentFragmentManager(), "EditTaskDialog");
-
-    }
     private void showAddTaskDialog() {
         AddTaskDialog dialog = new AddTaskDialog();
-        dialog.setOnTaskSavedListener(this::insertTask);
+        dialog.setOnTaskSavedListener(viewModel::saveTask);
         dialog.show(getParentFragmentManager(), "AddTaskDialog");
-    }
-
-    private void insertTask(TodoTask task) {
-        Context context = requireContext().getApplicationContext();
-        mExecutor.execute(()->{
-            // 先入库拿到自增 id，再按 id 设置闹钟，避免所有新任务共用 id=0 导致提醒互相覆盖
-            long id = appDatabase.todoTaskDao().insert(task);
-            task.setId((int) id);
-            NotificationHelper.scheduleNotification(context, task);
-            mMainHandler.post(this::loadTasks);
-        });
-    }
-    private void loadTasks() {
-        mExecutor.execute(() -> {
-            List<TodoTask> pendingTasks = appDatabase.todoTaskDao().getPendingTasks();
-            List<TodoTask> completedTasks = appDatabase.todoTaskDao().getCompletedTasks();
-            TaskStats stats = new TaskStats(pendingTasks, completedTasks);
-            mMainHandler.post(() -> {
-                taskList.clear();
-                int startPosition = 0;
-                int itemCount =stats.pendingTasks.size() +stats.completedTasks.size();
-                taskList.addAll(stats.pendingTasks);
-                taskList.addAll(stats.completedTasks);
-                todoAdapter.notifyItemRangeChanged(startPosition,itemCount);
-                updateStats(stats.pendingTasks.size(), stats.completedTasks.size());
-            });
-        });
-    }
-
-
-    private static class TaskStats {
-        List<TodoTask> pendingTasks;
-        List<TodoTask> completedTasks;
-        TaskStats(List<TodoTask> pendingTasks, List<TodoTask> completedTasks) {
-            this.pendingTasks = pendingTasks;
-            this.completedTasks = completedTasks;
-        }
-    }
-    private void updateStats(int pendingCount, int completedCount) {
-        tvPendingCount.setText(String.valueOf(pendingCount));
-        tvCompletedCount.setText(String.valueOf(completedCount));
-        if (pendingCount == 0 && completedCount == 0) {
-            layoutEmpty.setVisibility(View.VISIBLE);
-            recyclerTasks.setVisibility(View.GONE);
-        } else {
-            layoutEmpty.setVisibility(View.GONE);
-            recyclerTasks.setVisibility(View.VISIBLE);
-        }
     }
 
     private void checkNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED) {
-               requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
+                requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
             }
         }
     }
 }
-

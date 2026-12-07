@@ -1,0 +1,117 @@
+package com.example.helloworld_java.viewmodel;
+
+import android.app.Application;
+import android.content.Context;
+
+import androidx.annotation.NonNull;
+import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.LiveData;
+import androidx.lifecycle.MediatorLiveData;
+
+import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.data.repository.TodoRepository;
+import com.example.helloworld_java.utils.NotificationHelper;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 待办页的“大脑”。
+ *
+ * <p>UI 只从这里拿一个 {@link UiState}，里面已经算好：要显示的列表、两个计数。
+ * Fragment 不再自己拼列表、不再自己数条数。</p>
+ *
+ * <p>业务规则也在这里：新增还是更新（看 id）、完成/取消完成后闹钟怎么处理。</p>
+ */
+public class HomeViewModel extends AndroidViewModel {
+
+    /** 一次性的界面状态：列表 + 两个计数，避免 UI 层东拼西凑 */
+    public static class UiState {
+        public final List<TodoTask> tasks;
+        public final int pendingCount;
+        public final int completedCount;
+
+        UiState(List<TodoTask> tasks, int pendingCount, int completedCount) {
+            this.tasks = tasks;
+            this.pendingCount = pendingCount;
+            this.completedCount = completedCount;
+        }
+
+        public boolean isEmpty() {
+            return tasks.isEmpty();
+        }
+    }
+
+    private final TodoRepository repository;
+    private final MediatorLiveData<UiState> uiState = new MediatorLiveData<>();
+
+    private List<TodoTask> pendingTasks = Collections.emptyList();
+    private List<TodoTask> completedTasks = Collections.emptyList();
+
+    public HomeViewModel(@NonNull Application application) {
+        super(application);
+        repository = TodoRepository.getInstance(application);
+
+        // 两个数据源合并成一个 UI 状态：任何一个变了就重算
+        uiState.addSource(repository.getPendingTasks(), list -> {
+            pendingTasks = list == null ? Collections.emptyList() : list;
+            publishState();
+        });
+        uiState.addSource(repository.getCompletedTasks(), list -> {
+            completedTasks = list == null ? Collections.emptyList() : list;
+            publishState();
+        });
+    }
+
+    public LiveData<UiState> getUiState() {
+        return uiState;
+    }
+
+    /**
+     * 保存任务：id == 0 视为新增，否则是编辑。
+     * 新增要等数据库回填自增 id 之后再排闹钟，否则所有新任务会用 id=0 互相覆盖。
+     */
+    public void saveTask(TodoTask task) {
+        if (task.getId() == 0) {
+            repository.insert(task, id -> {
+                task.setId(id.intValue());
+                rescheduleReminder(task);
+            });
+        } else {
+            repository.update(task, ignored -> rescheduleReminder(task));
+        }
+    }
+
+    /** 勾选/取消勾选完成 */
+    public void setCompleted(TodoTask task, boolean completed) {
+        // 同样用副本，避免直接改动列表里的对象导致 DiffUtil 判断“没变化”
+        TodoTask updated = task.copy();
+        updated.setCompleted(completed);
+        saveTask(updated);
+    }
+
+    /**
+     * 任务变了之后，闹钟要不要跟着变：
+     * 已完成 / 没有提醒时间 / 提醒时间已经过去 → 取消；否则重新排。
+     */
+    private void rescheduleReminder(TodoTask task) {
+        Context context = getApplication();
+        boolean shouldCancel = task.isCompleted()
+                || task.getReminderTime() == null
+                || !task.getReminderTime().after(new Date());
+        if (shouldCancel) {
+            NotificationHelper.cancelNotification(context, task.getId());
+        } else {
+            NotificationHelper.scheduleNotification(context, task);
+        }
+    }
+
+    private void publishState() {
+        List<TodoTask> all = new ArrayList<>(pendingTasks.size() + completedTasks.size());
+        all.addAll(pendingTasks);
+        all.addAll(completedTasks);
+        uiState.setValue(new UiState(all, pendingTasks.size(), completedTasks.size()));
+    }
+}

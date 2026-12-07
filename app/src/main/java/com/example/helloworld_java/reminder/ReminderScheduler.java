@@ -81,7 +81,8 @@ public final class ReminderScheduler {
         }
     }
 
-    /** 取消一条任务已排的闹钟。任务被删除或已完成时调用。 */    public static void cancel(Context context, int taskId) {
+    /** 取消一条任务已排的定时器。任务被删除或已完成时调用。 */
+    public static void cancel(Context context, int taskId) {
         AlarmManager alarmManager =
                 (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) {

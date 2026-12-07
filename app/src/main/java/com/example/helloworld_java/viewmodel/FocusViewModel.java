@@ -4,7 +4,6 @@ import android.app.Application;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
-import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -12,14 +11,12 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.data.local.database.AppDatabase;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
+import com.example.helloworld_java.data.repository.TomatoRepository;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 /**
  * 专注模式的状态持有者。
@@ -37,7 +34,6 @@ public class FocusViewModel extends AndroidViewModel {
     public static final long BREAK_TIME = 5 * 60 * 1000L;   // 5 分钟休息
 
     private static final long TICK_INTERVAL = 200L;         // 刷新间隔
-    private static final String TAG = "FocusViewModel";
 
     private final MutableLiveData<Long> timeLeft = new MutableLiveData<>(WORK_TIME);
     private final MutableLiveData<Integer> progress = new MutableLiveData<>(0);
@@ -47,7 +43,7 @@ public class FocusViewModel extends AndroidViewModel {
     private final MutableLiveData<Integer> statusRes = new MutableLiveData<>(R.string.ready_to_start);
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final ExecutorService executor = Executors.newSingleThreadExecutor();
+    private final TomatoRepository repository;
 
     private long totalMillis = WORK_TIME;        // 当前阶段的完整时长
     private long leftMillis = WORK_TIME;         // 当前阶段剩余时长
@@ -70,6 +66,7 @@ public class FocusViewModel extends AndroidViewModel {
 
     public FocusViewModel(@NonNull Application application) {
         super(application);
+        repository = TomatoRepository.getInstance(application);
         refreshTodayCount();
     }
 
@@ -151,18 +148,8 @@ public class FocusViewModel extends AndroidViewModel {
 
     /** Fragment 每次回到前台都刷新一次今日完成数（可能被效率页改过数据） */
     public void refreshTodayCount() {
-        executor.execute(() -> {
-            try {
-                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
-                        .format(new Date());
-                int count = AppDatabase.getInstance(getApplication())
-                        .tomatoRecordDao()
-                        .getTodayCountSync(today);
-                todayCount.postValue(count);
-            } catch (Exception e) {
-                Log.e(TAG, "加载今日番茄数失败", e);
-            }
-        });
+        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
+        repository.loadTodayCount(today, todayCount::setValue);
     }
 
     /* ---------------- 内部逻辑 ---------------- */
@@ -216,30 +203,23 @@ public class FocusViewModel extends AndroidViewModel {
         if (startWall <= 0L || duration <= 0L) {
             return;
         }
-        executor.execute(() -> {
-            try {
-                SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
-                SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-                Date now = new Date();
+        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
+        SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
+        Date now = new Date();
 
-                TomatoRecord record = new TomatoRecord();
-                record.setRecordDate(dateFormat.format(now));
-                record.setStartTime(timeFormat.format(new Date(startWall)));
-                record.setEndTime(timeFormat.format(now));
-                record.setDuration(duration);
-                record.setStatus(status);
+        TomatoRecord record = new TomatoRecord();
+        record.setRecordDate(dateFormat.format(now));
+        record.setStartTime(timeFormat.format(new Date(startWall)));
+        record.setEndTime(timeFormat.format(now));
+        record.setDuration(duration);
+        record.setStatus(status);
 
-                AppDatabase.getInstance(getApplication()).tomatoRecordDao().insert(record);
-            } catch (Exception e) {
-                Log.e(TAG, "保存番茄钟记录失败", e);
-            }
-        });
+        repository.insert(record, null);
     }
 
     @Override
     protected void onCleared() {
         super.onCleared();
         handler.removeCallbacksAndMessages(null);
-        executor.shutdown();
     }
 }

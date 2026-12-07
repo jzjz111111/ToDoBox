@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.activity;
+package com.example.helloworld_java.web;
 
 import android.os.Bundle;
 import android.webkit.WebSettings;

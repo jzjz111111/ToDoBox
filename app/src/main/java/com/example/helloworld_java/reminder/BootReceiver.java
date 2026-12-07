@@ -1,4 +1,4 @@
-package com.example.helloworld_java.receiver;
+package com.example.helloworld_java.reminder;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -6,7 +6,7 @@ import android.content.Intent;
 
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.data.repository.TodoRepository;
-import com.example.helloworld_java.utils.NotificationHelper;
+import com.example.helloworld_java.reminder.NotificationHelper;
 
 import java.util.Date;
 import java.util.List;

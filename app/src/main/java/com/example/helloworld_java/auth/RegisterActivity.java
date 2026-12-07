@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.activity;
+package com.example.helloworld_java.auth;
 
 import androidx.appcompat.app.AppCompatActivity;
 

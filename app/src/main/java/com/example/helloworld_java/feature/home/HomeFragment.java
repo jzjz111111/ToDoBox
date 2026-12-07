@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.fragment;
+package com.example.helloworld_java.feature.home;
 
 import android.Manifest;
 import android.content.Intent;
@@ -25,11 +25,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.adapter.TodoAdapter;
+import com.example.helloworld_java.feature.home.TodoAdapter;
 import com.example.helloworld_java.data.local.entity.TodoTask;
-import com.example.helloworld_java.ui.activity.WebViewActivity;
-import com.example.helloworld_java.ui.dialog.AddTaskDialog;
-import com.example.helloworld_java.viewmodel.HomeViewModel;
+import com.example.helloworld_java.web.WebViewActivity;
+import com.example.helloworld_java.feature.home.TaskEditorDialog;
+import com.example.helloworld_java.feature.home.HomeViewModel;
 import com.google.android.material.snackbar.Snackbar;
 
 /**
@@ -166,7 +166,7 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
 
     @Override
     public void onTaskClick(TodoTask task) {
-        AddTaskDialog dialog = new AddTaskDialog();
+        TaskEditorDialog dialog = new TaskEditorDialog();
         // 传副本：对话框会改字段，别把列表里正在被 DiffUtil 比较的对象改脏
         dialog.setTaskToEdit(task.copy());
         dialog.setOnTaskSavedListener(viewModel::saveTask);
@@ -179,9 +179,9 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
     }
 
     private void showAddTaskDialog() {
-        AddTaskDialog dialog = new AddTaskDialog();
+        TaskEditorDialog dialog = new TaskEditorDialog();
         dialog.setOnTaskSavedListener(viewModel::saveTask);
-        dialog.show(getParentFragmentManager(), "AddTaskDialog");
+        dialog.show(getParentFragmentManager(), "TaskEditorDialog");
     }
 
     private void checkNotificationPermission() {

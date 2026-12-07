@@ -1,4 +1,4 @@
-package com.example.helloworld_java.viewmodel;
+package com.example.helloworld_java.feature.home;
 
 import android.app.Application;
 import android.content.Context;
@@ -10,7 +10,7 @@ import androidx.lifecycle.MediatorLiveData;
 
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.data.repository.TodoRepository;
-import com.example.helloworld_java.utils.NotificationHelper;
+import com.example.helloworld_java.reminder.NotificationHelper;
 
 import java.util.ArrayList;
 import java.util.Collections;

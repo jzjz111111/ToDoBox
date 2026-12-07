@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.dialog;
+package com.example.helloworld_java.feature.home;
 
 import android.app.AlarmManager;
 import android.content.Context;
@@ -31,7 +31,7 @@ import java.text.SimpleDateFormat;
 import java.util.Locale;
 import java.util.Objects;
 
-public class AddTaskDialog extends DialogFragment {
+public class TaskEditorDialog extends DialogFragment {
     private EditText etTitle, etDescription;
     private Spinner spinnerPriority, spinnerCategory;
     private TodoTask taskToEdit;

@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.fragment;
+package com.example.helloworld_java.feature.efficiency;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -11,7 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.helloworld_java.viewmodel.EfficiencyViewModel;
+import com.example.helloworld_java.feature.efficiency.EfficiencyViewModel;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
 

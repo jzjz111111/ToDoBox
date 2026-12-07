@@ -1,4 +1,4 @@
-package com.example.helloworld_java.adapter;
+package com.example.helloworld_java.feature.home;
 
 import android.view.LayoutInflater;
 import android.view.View;

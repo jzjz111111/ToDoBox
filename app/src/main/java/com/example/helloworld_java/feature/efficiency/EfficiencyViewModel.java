@@ -1,4 +1,4 @@
-package com.example.helloworld_java.viewmodel;
+package com.example.helloworld_java.feature.efficiency;
 
 import android.app.Application;
 

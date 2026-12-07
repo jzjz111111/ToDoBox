@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.activity;
+package com.example.helloworld_java.auth;
 import android.os.Bundle;
 import android.content.Intent;
 import android.widget.Button;
@@ -14,6 +14,7 @@ import android.content.SharedPreferences;
 import android.text.TextUtils;
 
 import com.example.helloworld_java.R;
+import com.example.helloworld_java.app.MainActivity;
 
 public class LoginActivity extends AppCompatActivity {
     private EditText etAccount, etPwd;

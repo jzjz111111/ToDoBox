@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.activity;
+package com.example.helloworld_java.feature.profile;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;

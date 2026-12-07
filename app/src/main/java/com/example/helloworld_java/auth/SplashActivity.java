@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.activity;
+package com.example.helloworld_java.auth;
 
 import android.annotation.SuppressLint;
 import android.content.Intent;
@@ -8,6 +8,7 @@ import android.os.Handler;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.helloworld_java.R;
+import com.example.helloworld_java.app.MainActivity;
 
 @SuppressLint("CustomSplashScreen")
 public class SplashActivity extends AppCompatActivity {

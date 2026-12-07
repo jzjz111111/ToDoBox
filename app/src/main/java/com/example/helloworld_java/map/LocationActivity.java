@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.activity;
+package com.example.helloworld_java.map;
 
 import android.Manifest;
 import android.content.pm.PackageManager;

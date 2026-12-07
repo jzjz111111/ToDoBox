@@ -1,4 +1,4 @@
-package com.example.helloworld_java.viewmodel;
+package com.example.helloworld_java.feature.focus;
 
 import android.app.Application;
 import android.os.Handler;

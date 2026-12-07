@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.activity;
+package com.example.helloworld_java.app;
 
 import android.Manifest;
 import android.content.Intent;
@@ -18,12 +18,13 @@ import android.util.Log;
 import java.security.MessageDigest;
 import java.math.BigInteger;
 
-import com.example.helloworld_java.ui.fragment.EfficiencyFragment;
-import com.example.helloworld_java.utils.NotificationHelper;
-import com.example.helloworld_java.ui.fragment.ProfileFragment;
+import com.example.helloworld_java.auth.LoginActivity;
+import com.example.helloworld_java.feature.efficiency.EfficiencyFragment;
+import com.example.helloworld_java.reminder.NotificationHelper;
+import com.example.helloworld_java.feature.profile.ProfileFragment;
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.ui.fragment.FocusFragment;
-import com.example.helloworld_java.ui.fragment.HomeFragment;
+import com.example.helloworld_java.feature.focus.FocusFragment;
+import com.example.helloworld_java.feature.home.HomeFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {

@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.fragment;
+package com.example.helloworld_java.feature.profile;
 import static android.app.Activity.RESULT_OK;
 
 import android.app.AlertDialog;
@@ -21,11 +21,11 @@ import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.ui.activity.ChangePasswordActivity;
-import com.example.helloworld_java.ui.activity.EditProfileActivity;
-import com.example.helloworld_java.ui.activity.LocationActivity;
-import com.example.helloworld_java.ui.activity.LoginActivity;
-import com.example.helloworld_java.ui.activity.SettingsActivity;
+import com.example.helloworld_java.feature.profile.ChangePasswordActivity;
+import com.example.helloworld_java.feature.profile.EditProfileActivity;
+import com.example.helloworld_java.map.LocationActivity;
+import com.example.helloworld_java.auth.LoginActivity;
+import com.example.helloworld_java.feature.settings.SettingsActivity;
 
 import java.io.File;
 import java.io.FileOutputStream;

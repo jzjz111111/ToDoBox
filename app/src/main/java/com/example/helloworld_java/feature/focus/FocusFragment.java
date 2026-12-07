@@ -1,4 +1,4 @@
-package com.example.helloworld_java.ui.fragment;
+package com.example.helloworld_java.feature.focus;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -14,7 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.ui.widget.CircleProgressView;
-import com.example.helloworld_java.viewmodel.FocusViewModel;
+import com.example.helloworld_java.feature.focus.FocusViewModel;
 
 import java.util.Locale;
 

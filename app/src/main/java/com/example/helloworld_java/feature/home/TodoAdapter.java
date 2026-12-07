@@ -17,7 +17,6 @@ import com.example.helloworld_java.data.local.entity.TodoTask;
 
 import java.text.SimpleDateFormat;
 import java.util.Locale;
-import java.util.Objects;
 
 /**
  * 待办列表适配器。
@@ -39,15 +38,9 @@ public class TodoAdapter extends ListAdapter<TodoTask, TodoAdapter.TaskViewHolde
 
                 @Override
                 public boolean areContentsTheSame(@NonNull TodoTask oldItem, @NonNull TodoTask newItem) {
-                    // 所有显示在界面上的字段都要比，漏一个就会出现“数据变了但界面没变”
-                    return oldItem.isCompleted() == newItem.isCompleted()
-                            && oldItem.isHasReminder() == newItem.isHasReminder()
-                            && oldItem.getPriority() == newItem.getPriority()
-                            && Objects.equals(oldItem.getTitle(), newItem.getTitle())
-                            && Objects.equals(oldItem.getDescription(), newItem.getDescription())
-                            && Objects.equals(oldItem.getCategory(), newItem.getCategory())
-                            && Objects.equals(oldItem.getDueDate(), newItem.getDueDate())
-                            && Objects.equals(oldItem.getReminderTime(), newItem.getReminderTime());
+                    // 比较规则写在 TodoTask.equals() 里：实体加字段时只需要维护一处，
+                    // 不会再出现“数据变了但界面没变”这种漏字段的 bug
+                    return oldItem.equals(newItem);
                 }
             };
 

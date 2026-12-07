@@ -87,4 +87,41 @@ public class TodoTask {
         copy.setHasReminder(hasReminder);
         return copy;
     }
+
+    /**
+     * “内容是否相同”：只比较会影响界面显示的字段。
+     *
+     * <p>为什么要有这个方法：以前判断“内容变了没有”这件事写在
+     * {@code TodoAdapter} 的 {@code areContentsTheSame} 里，是一长串手写比较。
+     * 一旦实体新增字段（比如这次的 {@code hasReminder}），很容易只加字段忘了加比较，
+     * 结果就是“数据变了、界面不刷新”。现在比较规则跟着实体走，
+     * 加字段时 IDE 和测试都能在同一处发现遗漏。</p>
+     *
+     * <p>不参与比较的字段：{@code id} 是“身份”，由 DiffUtil 的
+     * {@code areItemsTheSame} 负责；{@code createTime} 创建后永不变化。</p>
+     */
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        }
+        if (!(o instanceof TodoTask)) {
+            return false;
+        }
+        TodoTask other = (TodoTask) o;
+        return isCompleted == other.isCompleted
+                && hasReminder == other.hasReminder
+                && priority == other.priority
+                && java.util.Objects.equals(title, other.title)
+                && java.util.Objects.equals(description, other.description)
+                && java.util.Objects.equals(category, other.category)
+                && java.util.Objects.equals(dueDate, other.dueDate)
+                && java.util.Objects.equals(reminderTime, other.reminderTime);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(title, description, dueDate, reminderTime,
+                isCompleted, priority, category, hasReminder);
+    }
 }

@@ -17,6 +17,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -27,6 +28,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.feature.home.TodoAdapter;
 import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.reminder.ReminderScheduler;
 import com.example.helloworld_java.web.WebViewActivity;
 import com.example.helloworld_java.feature.home.TaskEditorDialog;
 import com.example.helloworld_java.feature.home.HomeViewModel;
@@ -160,6 +162,29 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
             layoutEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
             recyclerTasks.setVisibility(empty ? View.GONE : View.VISIBLE);
         });
+
+        // 任务已经存好，只是系统不让排精确闹钟 —— 提示一次，让用户决定去不去授权
+        viewModel.getExactAlarmPermissionEvent().observe(getViewLifecycleOwner(), event -> {
+            Boolean needed = event == null ? null : event.getContentIfNotHandled();
+            if (needed == null || !needed) {
+                return;
+            }
+            showExactAlarmPermissionDialog();
+        });
+    }
+
+    private void showExactAlarmPermissionDialog() {
+        new AlertDialog.Builder(requireContext())
+                .setTitle("让提醒准点响")
+                .setMessage("任务已经保存好了。\n\n系统现在限制了「精确闹钟」，"
+                        + "提醒可能会晚几分钟。允许之后，提醒会准点弹出。")
+                .setPositiveButton("去开启", (dialog, which) -> {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        startActivity(ReminderScheduler.buildExactAlarmPermissionIntent(requireContext()));
+                    }
+                })
+                .setNegativeButton("暂不", null)
+                .show();
     }
 
     /* ---------------- 列表交互 ---------------- */

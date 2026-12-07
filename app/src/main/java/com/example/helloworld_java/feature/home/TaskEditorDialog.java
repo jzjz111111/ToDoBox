@@ -1,10 +1,5 @@
 package com.example.helloworld_java.feature.home;
 
-import android.app.AlarmManager;
-import android.content.Context;
-import android.content.Intent;
-import android.net.Uri;
-import android.os.Build;
 import android.widget.Toast;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -139,18 +134,9 @@ public class TaskEditorDialog extends DialogFragment {
         String description = etDescription.getText().toString().trim();
         int priority = spinnerPriority.getSelectedItemPosition() + 1;
         String category = spinnerCategory.getSelectedItem().toString();
-        if (reminderTime != null) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                AlarmManager alarmManager = (AlarmManager) requireContext().getSystemService(Context.ALARM_SERVICE);
-                if (!alarmManager.canScheduleExactAlarms()) {
-                    Intent intent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
-                    intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
-                    startActivity(intent);
-                    Toast.makeText(requireContext(), "请先开启闹钟权限，再设置提醒", Toast.LENGTH_LONG).show();
-                    return; // 权限没开就不继续保存
-                }
-            }
-        }
+        // 这里不再判断“精确闹钟权限”：本对话框只负责收集用户输入。
+        // 权限不足时的降级与提示交给 HomeViewModel / HomeFragment 处理，
+        // 这样即使用户没有授权，任务本身也能先被保存下来，不会白填一遍。
         TodoTask task;
         if (taskToEdit != null) {
             task = taskToEdit;

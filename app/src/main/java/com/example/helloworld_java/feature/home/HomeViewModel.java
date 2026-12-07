@@ -7,10 +7,13 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
+import androidx.lifecycle.MutableLiveData;
 
+import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.data.repository.TodoRepository;
 import com.example.helloworld_java.reminder.NotificationHelper;
+import com.example.helloworld_java.reminder.ReminderScheduler;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -47,6 +50,9 @@ public class HomeViewModel extends AndroidViewModel {
     private final TodoRepository repository;
     private final MediatorLiveData<UiState> uiState = new MediatorLiveData<>();
 
+    /** 一次性事件：任务已存好，但系统不允许精确闹钟，需要引导用户去授权 */
+    private final MutableLiveData<Event<Boolean>> exactAlarmPermissionEvent = new MutableLiveData<>();
+
     private List<TodoTask> pendingTasks = Collections.emptyList();
     private List<TodoTask> completedTasks = Collections.emptyList();
 
@@ -69,6 +75,11 @@ public class HomeViewModel extends AndroidViewModel {
         return uiState;
     }
 
+    /** 观察它：拿到 true 表示“该提示用户去开启精确闹钟权限了” */
+    public LiveData<Event<Boolean>> getExactAlarmPermissionEvent() {
+        return exactAlarmPermissionEvent;
+    }
+
     /**
      * 保存任务：id == 0 视为新增，否则是编辑。
      * 新增要等数据库回填自增 id 之后再排闹钟，否则所有新任务会用 id=0 互相覆盖。
@@ -77,10 +88,22 @@ public class HomeViewModel extends AndroidViewModel {
         if (task.getId() == 0) {
             repository.insert(task, id -> {
                 task.setId(id.intValue());
-                rescheduleReminder(task);
+                onTaskPersisted(task);
             });
         } else {
-            repository.update(task, ignored -> rescheduleReminder(task));
+            repository.update(task, ignored -> onTaskPersisted(task));
+        }
+    }
+
+    /** 数据已经落库之后才做的事：排闹钟 + 判断要不要提示授权 */
+    private void onTaskPersisted(TodoTask task) {
+        rescheduleReminder(task);
+
+        boolean hasFutureReminder = !task.isCompleted()
+                && task.getReminderTime() != null
+                && task.getReminderTime().after(new Date());
+        if (hasFutureReminder && !ReminderScheduler.canScheduleExact(getApplication())) {
+            exactAlarmPermissionEvent.setValue(new Event<>(true));
         }
     }
 
@@ -92,10 +115,12 @@ public class HomeViewModel extends AndroidViewModel {
         saveTask(updated);
     }
 
-    /** 删除任务：删库成功后再取消它可能存在的闹钟 */
+    /** 删除任务：删库成功后再取消它可能存在的闹钟与通知 */
     public void deleteTask(TodoTask task) {
-        repository.delete(task, ignored ->
-                NotificationHelper.cancelNotification(getApplication(), task.getId()));
+        repository.delete(task, ignored -> {
+            ReminderScheduler.cancel(getApplication(), task.getId());
+            NotificationHelper.cancelShownNotification(getApplication(), task.getId());
+        });
     }
 
     /**
@@ -105,7 +130,7 @@ public class HomeViewModel extends AndroidViewModel {
     public void restoreTask(TodoTask task) {
         repository.insert(task, id -> {
             task.setId(id.intValue());
-            rescheduleReminder(task);
+            onTaskPersisted(task);
         });
     }
 
@@ -119,9 +144,9 @@ public class HomeViewModel extends AndroidViewModel {
                 || task.getReminderTime() == null
                 || !task.getReminderTime().after(new Date());
         if (shouldCancel) {
-            NotificationHelper.cancelNotification(context, task.getId());
+            ReminderScheduler.cancel(context, task.getId());
         } else {
-            NotificationHelper.scheduleNotification(context, task);
+            ReminderScheduler.schedule(context, task);
         }
     }
 

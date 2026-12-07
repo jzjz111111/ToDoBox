@@ -6,7 +6,6 @@ import android.content.Intent;
 
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.data.repository.TodoRepository;
-import com.example.helloworld_java.reminder.NotificationHelper;
 
 import java.util.Date;
 import java.util.List;
@@ -22,7 +21,7 @@ public class BootReceiver extends BroadcastReceiver {
                         .getFutureRemindersBlocking(new Date());
                 for (TodoTask task : tasks) {
                     if (task.getReminderTime() != null && task.getReminderTime().after(new Date())) {
-                        NotificationHelper.scheduleNotification(context, task);
+                        ReminderScheduler.schedule(context, task);
                     }
                 }
             }).start();

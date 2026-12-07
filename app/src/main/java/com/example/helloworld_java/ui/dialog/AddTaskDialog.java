@@ -24,7 +24,6 @@ import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
 
 
-import com.example.helloworld_java.utils.NotificationHelper;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 
@@ -140,7 +139,6 @@ public class AddTaskDialog extends DialogFragment {
         String description = etDescription.getText().toString().trim();
         int priority = spinnerPriority.getSelectedItemPosition() + 1;
         String category = spinnerCategory.getSelectedItem().toString();
-        Date oldReminderTime = taskToEdit != null ? taskToEdit.getReminderTime() : null;
         if (reminderTime != null) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 AlarmManager alarmManager = (AlarmManager) requireContext().getSystemService(Context.ALARM_SERVICE);
@@ -155,10 +153,6 @@ public class AddTaskDialog extends DialogFragment {
         }
         TodoTask task;
         if (taskToEdit != null) {
-            // 先取消旧提醒，再写入新的提醒时间，避免提醒被清空后旧闹钟仍会触发
-            if (oldReminderTime != null) {
-                NotificationHelper.cancelNotification(requireContext(), taskToEdit.getId());
-            }
             task = taskToEdit;
             task.setTitle(title);
             task.setDescription(description);

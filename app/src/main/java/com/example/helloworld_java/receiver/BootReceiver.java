@@ -4,8 +4,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-import com.example.helloworld_java.data.local.database.AppDatabase;
 import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.data.repository.TodoRepository;
 import com.example.helloworld_java.utils.NotificationHelper;
 
 import java.util.Date;
@@ -18,8 +18,8 @@ public class BootReceiver extends BroadcastReceiver {
 
             // 在后台线程重新设置所有提醒
             new Thread(() -> {
-                AppDatabase db = AppDatabase.getInstance(context);
-                List<TodoTask> tasks = db.todoTaskDao().getFutureReminders(new Date());
+                List<TodoTask> tasks = TodoRepository.getInstance(context)
+                        .getFutureRemindersBlocking(new Date());
                 for (TodoTask task : tasks) {
                     if (task.getReminderTime() != null && task.getReminderTime().after(new Date())) {
                         NotificationHelper.scheduleNotification(context, task);

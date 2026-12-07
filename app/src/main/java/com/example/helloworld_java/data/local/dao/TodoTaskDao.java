@@ -19,11 +19,6 @@ public interface TodoTaskDao {
     void update(TodoTask task);
     @Query("SELECT * FROM todo_tasks WHERE id = :taskId LIMIT 1")
     TodoTask getTaskById(int taskId);
-    @Query("SELECT * FROM todo_tasks WHERE is_completed = 0 ORDER BY " +
-            "CASE priority WHEN 3 THEN 1 WHEN 2 THEN 2 WHEN 1 THEN 3 ELSE 4 END, due_date ASC")
-    List<TodoTask> getPendingTasks();
-    @Query("SELECT * FROM todo_tasks WHERE is_completed = 1 ORDER BY due_date DESC")
-    List<TodoTask> getCompletedTasks();
 
     /**
      * 观察者版本：表里任何一行发生变化，Room 会自动重新执行这条查询，

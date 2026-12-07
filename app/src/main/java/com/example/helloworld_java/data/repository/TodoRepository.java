@@ -11,6 +11,7 @@ import com.example.helloworld_java.data.local.dao.TodoTaskDao;
 import com.example.helloworld_java.data.local.database.AppDatabase;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -66,6 +67,21 @@ public class TodoRepository {
 
     public LiveData<List<TodoTask>> getCompletedTasks() {
         return todoTaskDao.observeCompletedTasks();
+    }
+
+    /**
+     * 同步查询单条任务。**只允许在非主线程调用**（例如 BroadcastReceiver 自己开的线程），
+     * 在主线程调用会阻塞 UI。
+     */
+    public TodoTask getTaskByIdBlocking(int taskId) {
+        return todoTaskDao.getTaskById(taskId);
+    }
+
+    /**
+     * 同步查询所有未来的提醒。**只允许在非主线程调用**（开机重排闹钟时用）。
+     */
+    public List<TodoTask> getFutureRemindersBlocking(Date now) {
+        return todoTaskDao.getFutureReminders(now);
     }
 
     /* ---------------- 写 ---------------- */

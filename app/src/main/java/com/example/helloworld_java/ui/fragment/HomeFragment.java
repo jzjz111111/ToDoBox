@@ -20,6 +20,7 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -29,6 +30,7 @@ import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.ui.activity.WebViewActivity;
 import com.example.helloworld_java.ui.dialog.AddTaskDialog;
 import com.example.helloworld_java.viewmodel.HomeViewModel;
+import com.google.android.material.snackbar.Snackbar;
 
 /**
  * 待办列表界面。
@@ -110,6 +112,41 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
         todoAdapter = new TodoAdapter(this);
         recyclerTasks.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerTasks.setAdapter(todoAdapter);
+        setupSwipeToDelete();
+    }
+
+    /** 左滑删除：滑动后立即删库，底部给 4 秒“撤销”机会 */
+    private void setupSwipeToDelete() {
+        ItemTouchHelper.SimpleCallback callback =
+                new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+                    @Override
+                    public boolean onMove(@NonNull RecyclerView recyclerView,
+                                          @NonNull RecyclerView.ViewHolder viewHolder,
+                                          @NonNull RecyclerView.ViewHolder target) {
+                        return false;
+                    }
+
+                    @Override
+                    public void onSwiped(@NonNull RecyclerView.ViewHolder viewHolder, int direction) {
+                        int position = viewHolder.getBindingAdapterPosition();
+                        if (position == RecyclerView.NO_POSITION
+                                || position >= todoAdapter.getCurrentList().size()) {
+                            return;
+                        }
+                        TodoTask task = todoAdapter.getCurrentList().get(position);
+                        // 删除是异步的，先把被滑走的那一行复位，避免它停在空白状态
+                        todoAdapter.notifyItemChanged(position);
+                        viewModel.deleteTask(task);
+                        showUndoBar(task);
+                    }
+                };
+        new ItemTouchHelper(callback).attachToRecyclerView(recyclerTasks);
+    }
+
+    private void showUndoBar(TodoTask task) {
+        Snackbar.make(requireView(), "已删除：" + task.getTitle(), Snackbar.LENGTH_LONG)
+                .setAction("撤销", v -> viewModel.restoreTask(task))
+                .show();
     }
 
     /** 唯一的渲染入口：状态变了就重画，不再手动 loadTasks() */

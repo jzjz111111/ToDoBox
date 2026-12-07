@@ -92,6 +92,23 @@ public class HomeViewModel extends AndroidViewModel {
         saveTask(updated);
     }
 
+    /** 删除任务：删库成功后再取消它可能存在的闹钟 */
+    public void deleteTask(TodoTask task) {
+        repository.delete(task, ignored ->
+                NotificationHelper.cancelNotification(getApplication(), task.getId()));
+    }
+
+    /**
+     * 撤销删除：带着原 id 插回去（Room 的 autoGenerate 在主键非 0 时会直接使用该值），
+     * 这样列表位置、闹钟的 requestCode 都和删除前一致。
+     */
+    public void restoreTask(TodoTask task) {
+        repository.insert(task, id -> {
+            task.setId(id.intValue());
+            rescheduleReminder(task);
+        });
+    }
+
     /**
      * 任务变了之后，闹钟要不要跟着变：
      * 已完成 / 没有提醒时间 / 提醒时间已经过去 → 取消；否则重新排。

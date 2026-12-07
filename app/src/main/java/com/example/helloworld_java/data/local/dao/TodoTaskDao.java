@@ -1,6 +1,7 @@
 package com.example.helloworld_java.data.local.dao;
 
 import androidx.room.Dao;
+import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
 import androidx.room.Update;
@@ -17,6 +18,10 @@ public interface TodoTaskDao {
     long insert(TodoTask task);
     @Update
     void update(TodoTask task);
+
+    /** 按主键删除一行；恢复时用 @Insert 带原 id 插回即可 */
+    @Delete
+    void delete(TodoTask task);
     @Query("SELECT * FROM todo_tasks WHERE id = :taskId LIMIT 1")
     TodoTask getTaskById(int taskId);
 

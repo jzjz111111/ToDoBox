@@ -111,4 +111,17 @@ public class TodoRepository {
             }
         });
     }
+
+    public void delete(TodoTask task, OnDone<Void> callback) {
+        ioExecutor.execute(() -> {
+            try {
+                todoTaskDao.delete(task);
+                if (callback != null) {
+                    mainHandler.post(() -> callback.onDone(null));
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "删除待办失败", e);
+            }
+        });
+    }
 }

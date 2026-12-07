@@ -20,7 +20,6 @@ import java.math.BigInteger;
 
 import com.example.helloworld_java.auth.LoginActivity;
 import com.example.helloworld_java.feature.efficiency.EfficiencyFragment;
-import com.example.helloworld_java.reminder.NotificationHelper;
 import com.example.helloworld_java.feature.profile.ProfileFragment;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.feature.focus.FocusFragment;
@@ -34,7 +33,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
         // 调用打印SHA1的方法
             printDebugSHA1();
-        NotificationHelper.createNotificationChannel(this);
+        // 通知渠道已在 MyApp.onCreate 里创建（应用级初始化，不依赖本界面）
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 100);

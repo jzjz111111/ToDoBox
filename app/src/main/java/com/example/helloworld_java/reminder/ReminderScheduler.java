@@ -9,8 +9,10 @@ import android.os.Build;
 import android.provider.Settings;
 
 import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.data.repository.TodoRepository;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * 提醒的“调度器”：唯一负责和 {@link AlarmManager} 打交道的地方。
@@ -79,8 +81,7 @@ public final class ReminderScheduler {
         }
     }
 
-    /** 取消一条任务已排的闹钟。任务被删除或已完成时调用。 */
-    public static void cancel(Context context, int taskId) {
+    /** 取消一条任务已排的闹钟。任务被删除或已完成时调用。 */    public static void cancel(Context context, int taskId) {
         AlarmManager alarmManager =
                 (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
         if (alarmManager == null) {
@@ -92,6 +93,29 @@ public final class ReminderScheduler {
         if (pendingIntent != null) {
             alarmManager.cancel(pendingIntent);
         }
+    }
+
+    /**
+     * 自愈：把数据库里所有“未来的提醒”重新排一遍。
+     *
+     * <p>什么时候需要它：</p>
+     * <ul>
+     *   <li>App 每次进程启动（用户手动打开、系统拉起）；</li>
+     *   <li>App 被覆盖安装后（安装更新会取消该应用所有已排闹钟）；</li>
+     *   <li>被系统或 ROM 清理过闹钟之后（例如“强行停止”、省电策略）。</li>
+     * </ul>
+     *
+     * <p>里面要查数据库，属于阻塞操作，所以固定放在后台线程，绝不占用主线程。</p>
+     */
+    public static void rescheduleAll(Context context) {
+        final Context appContext = context.getApplicationContext();
+        new Thread(() -> {
+            List<TodoTask> tasks = TodoRepository.getInstance(appContext)
+                    .getFutureRemindersBlocking(new Date());
+            for (TodoTask task : tasks) {
+                schedule(appContext, task);
+            }
+        }, "reschedule-reminders").start();
     }
 
     /**

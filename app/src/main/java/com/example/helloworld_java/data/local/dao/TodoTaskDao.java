@@ -13,9 +13,11 @@ import java.util.List;
 @Dao
 public interface TodoTaskDao {
     @Insert
-    void insert(TodoTask task);
+    long insert(TodoTask task);
     @Update
     void update(TodoTask task);
+    @Query("SELECT * FROM todo_tasks WHERE id = :taskId LIMIT 1")
+    TodoTask getTaskById(int taskId);
     @Query("SELECT * FROM todo_tasks WHERE is_completed = 0 ORDER BY " +
             "CASE priority WHEN 3 THEN 1 WHEN 2 THEN 2 WHEN 1 THEN 3 ELSE 4 END, due_date ASC")
     List<TodoTask> getPendingTasks();

@@ -1,4 +1,5 @@
 package com.example.helloworld_java.ui.fragment;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
@@ -19,6 +20,7 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
@@ -34,6 +36,7 @@ import com.example.helloworld_java.R;
 import com.example.helloworld_java.adapter.TodoAdapter;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.ui.activity.WebViewActivity;
+import com.example.helloworld_java.utils.NotificationHelper;
 
 public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickListener {
 
@@ -117,8 +120,15 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
     }
 
     private void updateTask(TodoTask task) {
+        Context context = requireContext().getApplicationContext();
         mExecutor.execute(()->{
             appDatabase.todoTaskDao().update(task);
+            if (task.isCompleted() || task.getReminderTime() == null
+                    || !task.getReminderTime().after(new Date())) {
+                NotificationHelper.cancelNotification(context, task.getId());
+            } else {
+                NotificationHelper.scheduleNotification(context, task);
+            }
             mMainHandler.post(this::loadTasks);
         });
     }
@@ -137,8 +147,12 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
     }
 
     private void insertTask(TodoTask task) {
+        Context context = requireContext().getApplicationContext();
         mExecutor.execute(()->{
-            appDatabase.todoTaskDao().insert(task);
+            // 先入库拿到自增 id，再按 id 设置闹钟，避免所有新任务共用 id=0 导致提醒互相覆盖
+            long id = appDatabase.todoTaskDao().insert(task);
+            task.setId((int) id);
+            NotificationHelper.scheduleNotification(context, task);
             mMainHandler.post(this::loadTasks);
         });
     }

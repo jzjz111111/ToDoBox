@@ -1,52 +1,68 @@
 package com.example.helloworld_java.ui.fragment;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.Locale;
 
-import android.content.Context;
 import android.os.Bundle;
-import android.os.CountDownTimer;
-import android.os.Looper;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentActivity;
+import androidx.lifecycle.ViewModelProvider;
 
-import com.example.helloworld_java.data.local.database.AppDatabase;
-import com.example.helloworld_java.ui.widget.CircleProgressView;
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.data.local.entity.TomatoRecord;
+import com.example.helloworld_java.ui.widget.CircleProgressView;
+import com.example.helloworld_java.viewmodel.FocusViewModel;
 
+import java.util.Locale;
+
+/**
+ * 专注模式界面。
+ *
+ * <p>这里只做三件事：找控件、观察 ViewModel 的 LiveData、把点击转发给 ViewModel。
+ * 计时、状态切换、写数据库都在 {@link FocusViewModel} 里，所以本 Fragment
+ * 被销毁重建（转屏、切底部导航、进后台回来）都不会影响计时。</p>
+ */
 public class FocusFragment extends Fragment {
-    private TextView tvStatus, tvTodayCount;
-    private Button btnStart, btnPause, btnReset;
+
+    private static final int COLOR_WORK = 0xFFFF5722;   // 工作阶段：橙色
+    private static final int COLOR_BREAK = 0xFF4CAF50;  // 休息阶段：绿色
+
+    private TextView tvStatus;
+    private TextView tvTodayCount;
+    private Button btnStart;
+    private Button btnPause;
+    private Button btnReset;
     private CircleProgressView circleProgress;
 
-    private CountDownTimer countDownTimer;
-    private boolean isTimerRunning = false;
-    private boolean isWorkTime = true;
+    private FocusViewModel viewModel;
 
-    private long timeLeftInMillis = 25 * 60 * 1000; // 25分钟工作
-    private final long workTime = 25 * 60 * 1000;
-    private final long breakTime = 5 * 60 * 1000;
-
-    private int todayTomatoCount = 0;
-
-    private long timerStartTime;
-
-
+    @Nullable
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+    public View onCreateView(@NonNull LayoutInflater inflater,
+                             @Nullable ViewGroup container,
+                             @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_focus, container, false);
         initViews(view);
-        setupClickListeners();
-        updateTimerDisplay();
-        loadTodayTomatoCount();
+        // 作用域挂在 Activity 上：切到别的 Tab 时本 Fragment 会销毁，
+        // 但 ViewModel 还在，计时继续走。
+        viewModel = new ViewModelProvider(requireActivity()).get(FocusViewModel.class);
         return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        observeViewModel();
+        setupClickListeners();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        viewModel.refreshTodayCount();
     }
 
     private void initViews(View view) {
@@ -55,186 +71,37 @@ public class FocusFragment extends Fragment {
         btnStart = view.findViewById(R.id.btn_start);
         btnPause = view.findViewById(R.id.btn_pause);
         btnReset = view.findViewById(R.id.btn_reset);
-        circleProgress=view.findViewById(R.id.circle_progress);
+        circleProgress = view.findViewById(R.id.circle_progress);
         circleProgress.setMaxProgress(100);
-        circleProgress.setProgress(0);
-        circleProgress.setText(getString(R.string.time_limit));
-        circleProgress.setProgressColor(0xFFFF5722); // 橙色
-        tvTodayCount.setText(String.valueOf(todayTomatoCount));
     }
 
     private void setupClickListeners() {
-        btnStart.setOnClickListener(v -> startTimer());
-        btnPause.setOnClickListener(v -> pauseTimer());
-        btnReset.setOnClickListener(v -> resetTimer());
+        btnStart.setOnClickListener(v -> viewModel.startOrResume());
+        btnPause.setOnClickListener(v -> viewModel.pause());
+        btnReset.setOnClickListener(v -> viewModel.reset());
     }
 
-    private void startTimer() {
-        if (!isTimerRunning) {
-            timerStartTime = System.currentTimeMillis();
-            countDownTimer = new CountDownTimer(timeLeftInMillis, 100) {
-                @Override
-                public void onTick(long millisUntilFinished) {
-                    timeLeftInMillis = millisUntilFinished;
-                    updateTimerDisplay();
-                }
-
-                @Override
-                public void onFinish() {
-                    isTimerRunning = false;
-                    if (isWorkTime) {
-                        todayTomatoCount++;
-                        saveCompletedTomato();
-                        tvTodayCount.setText(String.valueOf(todayTomatoCount));
-                        isWorkTime = false;
-                        timeLeftInMillis = breakTime;
-                        tvStatus.setText("休息时间到！");
-                        circleProgress.setProgressColor(0xFF4CAF50);
-                    } else {
-                        isWorkTime = true;
-                        timeLeftInMillis = workTime;
-                        tvStatus.setText("准备开始新的番茄钟");
-                        circleProgress.setProgressColor(0xFFFF5722); // 橙色
-                    }
-                    updateButtonStates();
-                    updateTimerDisplay();
-                }
-            }.start();
-
-            isTimerRunning = true;
-            updateButtonStates();
-            tvStatus.setText(isWorkTime ? "专注工作中..." : "休息中...");
-        }
+    private void observeViewModel() {
+        viewModel.getTimeLeft().observe(getViewLifecycleOwner(), this::renderTime);
+        viewModel.getProgress().observe(getViewLifecycleOwner(),
+                value -> circleProgress.setProgress(value == null ? 0 : value));
+        viewModel.getWorkMode().observe(getViewLifecycleOwner(),
+                work -> circleProgress.setProgressColor(Boolean.TRUE.equals(work) ? COLOR_WORK : COLOR_BREAK));
+        viewModel.getRunning().observe(getViewLifecycleOwner(), this::renderButtons);
+        viewModel.getStatusRes().observe(getViewLifecycleOwner(),
+                resId -> tvStatus.setText(resId == null ? R.string.ready_to_start : resId));
+        viewModel.getTodayCount().observe(getViewLifecycleOwner(),
+                count -> tvTodayCount.setText(String.valueOf(count == null ? 0 : count)));
     }
 
-    private void saveCompletedTomato() {
-        Context context = getContext();
-        if (context == null) {
-            Log.w("TomatoRecord", "上下文为空，跳过保存番茄钟记录");
-            return;
-        }
-        new Thread(() -> {
-
-            try {
-                String date = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-                String endTime = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
-                String startTime = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date(timerStartTime));
-                TomatoRecord record = new TomatoRecord();
-                record.setRecordDate(date);
-                record.setStartTime(startTime);
-                record.setEndTime(endTime);
-                record.setDuration(workTime);
-                record.setStatus(0); // STATUS_COMPLETED
-                AppDatabase.getInstance(context).tomatoRecordDao().insert(record);
-
-            } catch (Exception e) {
-              Log.e("TomatoRecord", "保存番茄钟记录失败", e);
-            }
-        }).start();
+    private void renderTime(Long millis) {
+        long seconds = ((millis == null ? 0L : millis) + 999L) / 1000L;  // 向上取整，避免最后一秒提前跳 00:00
+        circleProgress.setText(String.format(Locale.getDefault(), "%02d:%02d", seconds / 60, seconds % 60));
     }
 
-    private void loadTodayTomatoCount() {
-        Context context=getContext();
-        FragmentActivity activity=getActivity();
-        if (context == null || activity == null) {
-            Log.w("TomatoLoader", "上下文/Activity为空，跳过加载今日番茄数");
-            return;
-        }
-        new Thread(() -> {
-            try {
-                String today = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-                AppDatabase db = AppDatabase.getInstance(context);
-                int count = db.tomatoRecordDao().getTodayCountSync(today);
-                new android.os.Handler(Looper.getMainLooper()).post(() -> {
-                    if (!activity.isFinishing() && !activity.isDestroyed()) {
-                        todayTomatoCount = count;
-                        tvTodayCount.setText(String.valueOf(todayTomatoCount));
-                    }
-                });
-            } catch (Exception e) {
-               Log.e("TomatoLoader", "加载今日番茄钟数量失败", e);
-            }
-        }).start();
-    }
-
-    private void saveInterruptedTomato() {
-        if (timerStartTime > 0 && timeLeftInMillis < workTime) {
-            Context context=getContext();
-            if(context==null){
-                Log.w("TomatoInterrupted","context为空，跳过记录打断的番茄钟");
-                return;
-            }
-            new Thread(() -> {
-                try {
-                    String date = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
-                    String endTime = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date());
-                    String startTime = new SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(new Date(timerStartTime));
-                    long actualDuration = workTime - timeLeftInMillis;
-                    TomatoRecord record = new TomatoRecord();
-                    record.setRecordDate(date);
-                    record.setStartTime(startTime);
-                    record.setEndTime(endTime);
-                    record.setDuration(actualDuration);
-                    record.setStatus(1); // STATUS_INTERRUPTED
-                    AppDatabase.getInstance(context).tomatoRecordDao().insert(record);
-                } catch (Exception e) {
-                    Log.e("TomatoInterrupted","保存已被打断的番茄钟失败",e);
-                }
-            }).start();
-        }
-    }
-
-    private void pauseTimer() {
-        if (isTimerRunning) {
-            countDownTimer.cancel();
-            isTimerRunning = false;
-            updateButtonStates();
-            tvStatus.setText("已暂停");
-            saveInterruptedTomato();
-        }
-    }
-
-    private void resetTimer() {
-        if (countDownTimer != null) {
-            countDownTimer.cancel();
-            saveInterruptedTomato();
-        }
-        isTimerRunning = false;
-        isWorkTime = true;
-        timeLeftInMillis = workTime;
-        circleProgress.setProgressColor(0xFFFF5722); // 工作颜色
-        timerStartTime = 0;//重置之前瞬时的时间戳，下次获得的会是新的时间戳
-        updateButtonStates();
-        updateTimerDisplay();
-        tvStatus.setText("准备开始");
-    }
-
-    private void updateTimerDisplay() {
-        int minutes = (int) (timeLeftInMillis / 1000) / 60;
-        int seconds = (int) (timeLeftInMillis / 1000) % 60;
-        String timeLeft = String.format(Locale.getDefault(),"%02d:%02d", minutes, seconds);
-        circleProgress.setText(timeLeft);
-        long totalTime = isWorkTime ? workTime : breakTime;
-        int progress = (int) ((totalTime - timeLeftInMillis) * 100 / totalTime);
-        circleProgress.setProgress(progress);
-    }
-
-    private void updateButtonStates() {
-        btnStart.setEnabled(!isTimerRunning);
-        btnPause.setEnabled(isTimerRunning);
-        btnStart.setText(isTimerRunning ? "继续" : "开始");
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        if (countDownTimer != null) {
-            countDownTimer.cancel();
-        }
-    }
-    @Override
-    public void onResume(){
-        super.onResume();
-        loadTodayTomatoCount();
+    private void renderButtons(Boolean isRunning) {
+        boolean running = Boolean.TRUE.equals(isRunning);
+        btnStart.setEnabled(!running);
+        btnPause.setEnabled(running);
     }
 }

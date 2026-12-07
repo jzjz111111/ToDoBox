@@ -1,5 +1,11 @@
 package com.example.helloworld_java.ui.dialog;
 
+import android.app.AlarmManager;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.widget.Toast;
 import android.app.AlertDialog;
 import android.app.Dialog;
 import android.os.Bundle;
@@ -16,7 +22,7 @@ import java.util.Calendar;
 import java.util.Date;
 import android.app.DatePickerDialog;
 import android.app.TimePickerDialog;
-import android.widget.Toast;
+
 
 import com.example.helloworld_java.utils.NotificationHelper;
 import com.example.helloworld_java.R;
@@ -134,8 +140,25 @@ public class AddTaskDialog extends DialogFragment {
         String description = etDescription.getText().toString().trim();
         int priority = spinnerPriority.getSelectedItemPosition() + 1;
         String category = spinnerCategory.getSelectedItem().toString();
+        Date oldReminderTime = taskToEdit != null ? taskToEdit.getReminderTime() : null;
+        if (reminderTime != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                AlarmManager alarmManager = (AlarmManager) requireContext().getSystemService(Context.ALARM_SERVICE);
+                if (!alarmManager.canScheduleExactAlarms()) {
+                    Intent intent = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+                    intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
+                    startActivity(intent);
+                    Toast.makeText(requireContext(), "请先开启闹钟权限，再设置提醒", Toast.LENGTH_LONG).show();
+                    return; // 权限没开就不继续保存
+                }
+            }
+        }
         TodoTask task;
         if (taskToEdit != null) {
+            // 先取消旧提醒，再写入新的提醒时间，避免提醒被清空后旧闹钟仍会触发
+            if (oldReminderTime != null) {
+                NotificationHelper.cancelNotification(requireContext(), taskToEdit.getId());
+            }
             task = taskToEdit;
             task.setTitle(title);
             task.setDescription(description);
@@ -144,16 +167,10 @@ public class AddTaskDialog extends DialogFragment {
             task.setDueDate(dueDate);
             task.setReminderTime(reminderTime);
             task.setHasReminder(reminderTime != null);
-            if (taskToEdit.getReminderTime() != null) {
-                NotificationHelper.cancelNotification(requireContext(), taskToEdit.getId());
-            }
         } else {
             task = new TodoTask(title, description, dueDate, priority, category);
             task.setReminderTime(reminderTime);
             task.setHasReminder(reminderTime != null);
-        }
-        if (reminderTime != null) {
-            NotificationHelper.scheduleNotification(requireContext(), task);
         }
         if (listener != null) {
             listener.onTaskSaved(task);

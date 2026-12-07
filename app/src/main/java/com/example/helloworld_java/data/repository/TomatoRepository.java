@@ -5,10 +5,13 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import androidx.lifecycle.LiveData;
+
 import com.example.helloworld_java.data.local.dao.TomatoRecordDao;
 import com.example.helloworld_java.data.local.database.AppDatabase;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
 
+import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -71,6 +74,59 @@ public class TomatoRepository {
                 }
             } catch (Exception e) {
                 Log.e(TAG, "读取今日番茄数失败", e);
+            }
+        });
+    }
+
+    /* ---------------- 效率页统计（都是会自己更新的 LiveData） ---------------- */
+
+    public LiveData<List<TomatoRecord>> getRecordsByDate(String date) {
+        return tomatoRecordDao.getRecordsByDate(date);
+    }
+
+    public LiveData<Integer> getCompletedCountByDate(String date) {
+        return tomatoRecordDao.getCompletedCountByDate(date);
+    }
+
+    public LiveData<Integer> getTotalCompletedCount() {
+        return tomatoRecordDao.getTotalCompletedCount();
+    }
+
+    public LiveData<Long> getTotalDurationByDate(String date) {
+        return tomatoRecordDao.getTotalDurationByDate(date);
+    }
+
+    public LiveData<Long> getTotalDuration() {
+        return tomatoRecordDao.getTotalDuration();
+    }
+
+    public LiveData<Integer> getStreakDays() {
+        return tomatoRecordDao.getStreakDays();
+    }
+
+    public LiveData<TomatoRecordDao.BestDayRecord> getBestDayRecord() {
+        return tomatoRecordDao.getBestDayRecord();
+    }
+
+    /**
+     * 日均时长 = 总时长 / 有记录的天数（无记录时按 1 天算，避免除零）。
+     * 两个同步查询必须放在同一个后台任务里完成，结果回主线程。
+     */
+    public void loadAverageDailyDuration(OnDone<Long> callback) {
+        ioExecutor.execute(() -> {
+            long average = 0L;
+            try {
+                Long totalDuration = tomatoRecordDao.getTotalDurationSync();
+                Integer days = tomatoRecordDao.getDistinctRecordDaysSync();
+                long totalMs = totalDuration == null ? 0L : totalDuration;
+                int dayCount = (days == null || days == 0) ? 1 : days;
+                average = totalMs / dayCount;
+            } catch (Exception e) {
+                Log.e(TAG, "日均时长计算失败", e);
+            }
+            if (callback != null) {
+                long result = average;
+                mainHandler.post(() -> callback.onDone(result));
             }
         });
     }

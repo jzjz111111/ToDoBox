@@ -1,8 +1,6 @@
 package com.example.helloworld_java.ui.fragment;
 
-import android.content.Context;
 import android.os.Bundle;
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -13,7 +11,6 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.example.helloworld_java.data.local.database.AppDatabase;
 import com.example.helloworld_java.viewmodel.EfficiencyViewModel;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
@@ -22,8 +19,6 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
 
 public class EfficiencyFragment extends Fragment {
 
@@ -39,10 +34,6 @@ public class EfficiencyFragment extends Fragment {
 
     // ViewModel
     private EfficiencyViewModel viewModel;
-    private static final String TAG = "EfficiencyFragment";
-
-    // 线程池
-    private final Executor executor = Executors.newSingleThreadExecutor();
 
     // 日期格式
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault());
@@ -78,7 +69,6 @@ public class EfficiencyFragment extends Fragment {
 
     private void initViewModel() {
         viewModel = new ViewModelProvider(this).get(EfficiencyViewModel.class);
-        viewModel.setDatabase(AppDatabase.getInstance(requireContext()));
 
         // 观察数据变化
         observeData();
@@ -186,21 +176,13 @@ public class EfficiencyFragment extends Fragment {
         loadStatistics();
     }
     private void saveRecord(int minutes, boolean completed) {
-        executor.execute(() -> {
-            Context context=getContext();
-            try {
-                TomatoRecord record = new TomatoRecord();
-                record.setRecordDate(dateFormat.format(new Date()));
-                record.setStartTime(timeFormat.format(new Date(System.currentTimeMillis() - minutes * 60 * 1000L)));
-                record.setEndTime(timeFormat.format(new Date()));
-                record.setDuration(minutes * 60 * 1000L);
-                record.setStatus(completed ? TomatoRecord.STATUS_COMPLETED : TomatoRecord.STATUS_INTERRUPTED);
-                AppDatabase.getInstance(context).tomatoRecordDao().insert(record);
-
-            } catch (Exception e) {
-                Log.e(TAG,"保存失败",e);
-            }
-        });
+        TomatoRecord record = new TomatoRecord();
+        record.setRecordDate(dateFormat.format(new Date()));
+        record.setStartTime(timeFormat.format(new Date(System.currentTimeMillis() - minutes * 60 * 1000L)));
+        record.setEndTime(timeFormat.format(new Date()));
+        record.setDuration(minutes * 60 * 1000L);
+        record.setStatus(completed ? TomatoRecord.STATUS_COMPLETED : TomatoRecord.STATUS_INTERRUPTED);
+        viewModel.saveRecord(record);
     }
     private void resetButton() {
         btnStartFocus.setText("开始专注");

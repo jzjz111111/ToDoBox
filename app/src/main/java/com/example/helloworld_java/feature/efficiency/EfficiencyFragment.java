@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
+import com.example.helloworld_java.ui.format.TimeFormatter;
 
 import java.util.List;
 import java.util.Locale;
@@ -74,13 +75,13 @@ public class EfficiencyFragment extends Fragment {
             if (count != null) tvTodayTomatoCount.setText(String.valueOf(count));
         });
         viewModel.getTodayDuration().observe(getViewLifecycleOwner(), duration -> {
-            if (duration != null) tvTodayDuration.setText(formatDuration(duration));
+            if (duration != null) tvTodayDuration.setText(TimeFormatter.duration(duration));
         });
         viewModel.getTotalCompletedCount().observe(getViewLifecycleOwner(), count -> {
             if (count != null) tvTotalTomatoCount.setText(String.valueOf(count));
         });
         viewModel.getTotalDuration().observe(getViewLifecycleOwner(), duration -> {
-            if (duration != null) tvTotalDuration.setText(formatDuration(duration));
+            if (duration != null) tvTotalDuration.setText(TimeFormatter.duration(duration));
         });
         viewModel.getStreakDays().observe(getViewLifecycleOwner(), days -> {
             if (days != null) {
@@ -95,9 +96,9 @@ public class EfficiencyFragment extends Fragment {
         });
         viewModel.getAverageDailyDuration().observe(getViewLifecycleOwner(), averageDuration -> {
             if (averageDuration != null) {
-                tvAverageDailyDuration.setText(formatDuration(averageDuration));
+                tvAverageDailyDuration.setText(TimeFormatter.duration(averageDuration));
             } else {
-                tvAverageDailyDuration.setText("0分钟");
+                tvAverageDailyDuration.setText(TimeFormatter.duration(0L));
             }
         });
 
@@ -147,9 +148,9 @@ public class EfficiencyFragment extends Fragment {
             String emoji = record.isCompleted() ? "✅" : "⏸️";
             sb.append(emoji)
                     .append(" ")
-                    .append(record.getTimeRange())
+                    .append(TimeFormatter.timeRange(record.getStartTime(), record.getEndTime()))
                     .append(" - ")
-                    .append(record.getDurationMinutes())
+                    .append(TimeFormatter.durationMinutes(record.getDuration()))
                     .append("分钟")
                     .append("\n");
         }
@@ -157,16 +158,5 @@ public class EfficiencyFragment extends Fragment {
             sb.deleteCharAt(sb.length() - 1);
         }
         tvTodayRecords.setText(sb.toString());
-    }
-
-    private String formatDuration(long millis) {
-        long minutes = millis / (60 * 1000);
-        if (minutes < 60) {
-            return minutes + "分钟";
-        } else {
-            long hours = minutes / 60;
-            long mins = minutes % 60;
-            return hours + "小时" + mins + "分钟";
-        }
     }
 }

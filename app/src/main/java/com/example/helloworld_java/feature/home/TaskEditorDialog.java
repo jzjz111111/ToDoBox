@@ -21,6 +21,7 @@ import android.app.TimePickerDialog;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.domain.TaskRules;
 
 import java.text.SimpleDateFormat;
 import java.util.Locale;
@@ -122,8 +123,10 @@ public class TaskEditorDialog extends DialogFragment {
     }
     private void attemptSaveTask() {
         String title = etTitle.getText().toString().trim();
-        if (title.isEmpty()) {
-            etTitle.setError("请输入任务标题");
+        // 校验规则在 TaskRules 里，多入口复用；这里只负责显示错误
+        String titleError = TaskRules.validateTitle(title);
+        if (titleError != null) {
+            etTitle.setError(titleError);
             return;
         }
         saveTask();
@@ -191,8 +194,9 @@ public class TaskEditorDialog extends DialogFragment {
                                 calendar.set(Calendar.MINUTE, selectedMinute);
                                 calendar.set(Calendar.SECOND, 0); // 秒设为 0，避免精度问题
                                 reminderTime = calendar.getTime();
-                                if (reminderTime.before(new Date())) {
-                                    Toast.makeText(requireContext(), "提醒时间不能早于当前时间", Toast.LENGTH_SHORT).show();
+                                String reminderError = TaskRules.validateReminderTime(reminderTime, new Date());
+                                if (reminderError != null) {
+                                    Toast.makeText(requireContext(), reminderError, Toast.LENGTH_SHORT).show();
                                     reminderTime = null;
                                     updateButtonTexts();
                                     return;

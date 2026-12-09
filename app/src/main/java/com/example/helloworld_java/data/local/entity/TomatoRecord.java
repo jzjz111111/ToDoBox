@@ -68,18 +68,6 @@ public class TomatoRecord {
     public Integer getTaskId() { return taskId; }
     public void setTaskId(Integer taskId) { this.taskId = taskId; }
 
-    @Ignore
-    public int getDurationMinutes() {
-        return (int) (duration / (60 * 1000));
-    }
-
-    @Ignore
-    public String getTimeRange() {
-        if (startTime != null && endTime != null && startTime.length() >= 5 && endTime.length() >= 5) {
-            return startTime.substring(0, 5) + " - " + endTime.substring(0, 5);
-        }
-        return startTime + " - " + endTime;
-    }
     //status=0完成，1中断
     @Ignore
     public boolean isCompleted() {

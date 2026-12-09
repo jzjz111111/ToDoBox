@@ -2,8 +2,6 @@ package com.example.helloworld_java;
 
 import android.app.Application;
 
-import com.baidu.location.LocationClient;
-import com.baidu.mapapi.SDKInitializer;
 import com.example.helloworld_java.reminder.NotificationHelper;
 import com.example.helloworld_java.reminder.ReminderScheduler;
 
@@ -16,6 +14,11 @@ import com.example.helloworld_java.reminder.ReminderScheduler;
  *   <li>重排所有未来提醒 —— 闹钟可能被系统清理、被 ROM 冻结、被覆盖安装取消，
  *       重排一次就恢复了。</li>
  * </ol>
+ *
+ * <p>这里刻意只做“轻、稳、和进程生死强相关”的事。
+ * 百度地图 SDK 的初始化已经搬到 {@link com.example.helloworld_java.map.BaiduMapInitializer}，
+ * 只在真正打开地图页时执行 —— 因为本方法也会在“系统为发一条提醒广播而冷启动进程”时执行，
+ * 在这里加载地图会让通知变慢，SDK 出错还会连带进程一起崩掉。</p>
  */
 public class MyApp extends Application {
 
@@ -25,9 +28,5 @@ public class MyApp extends Application {
 
         NotificationHelper.createNotificationChannel(this);
         ReminderScheduler.rescheduleAll(this);
-
-        SDKInitializer.setAgreePrivacy(this, true);
-        LocationClient.setAgreePrivacy(true);
-        SDKInitializer.initialize(this);
     }
 }

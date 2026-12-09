@@ -35,6 +35,8 @@ public class LocationActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 必须在 setContentView 之前：布局里的 MapView 创建时就会用到地图 SDK
+        BaiduMapInitializer.ensureInitialized(this);
         setContentView(R.layout.activity_location);
         positionText = findViewById(R.id.tv_location);
         mapView=findViewById(R.id.mapView);

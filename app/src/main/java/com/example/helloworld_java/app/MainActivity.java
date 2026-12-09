@@ -10,13 +10,6 @@ import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
-import android.content.pm.PackageInfo;
-import android.content.pm.PackageManager;
-import android.content.pm.Signature;
-import android.util.Log;
-import java.security.MessageDigest;
-import java.math.BigInteger;
-
 import com.example.helloworld_java.auth.LoginActivity;
 import com.example.helloworld_java.data.repository.UserRepository;
 import com.example.helloworld_java.feature.efficiency.EfficiencyFragment;
@@ -26,13 +19,18 @@ import com.example.helloworld_java.feature.focus.FocusFragment;
 import com.example.helloworld_java.feature.home.HomeFragment;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+/**
+ * 主容器：底部导航 + 四个功能页的切换 + 登录态检查 + 通知权限申请。
+ *
+ * <p>调试用签名 SHA1 的打印已移除（它曾出现在每个用户的启动路径里）。
+ * 需要看 SHA1 时用命令行：
+ * {@code keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android}</p>
+ */
 public class MainActivity extends AppCompatActivity {
-        @Override
-        protected void onCreate(Bundle savedInstanceState) {
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
-        // 调用打印SHA1的方法
-            printDebugSHA1();
         // 通知渠道已在 MyApp.onCreate 里创建（应用级初始化，不依赖本界面）
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -46,32 +44,6 @@ public class MainActivity extends AppCompatActivity {
         setupBottomNavigation();
         if (savedInstanceState == null) {
             showHomeFragment();
-        }
-    }
-    private void printDebugSHA1() {
-        try {
-            PackageInfo info = getPackageManager().getPackageInfo(
-                    getPackageName(),
-                    PackageManager.GET_SIGNATURES
-            );
-            for (Signature signature : info.signatures) {
-                MessageDigest md = MessageDigest.getInstance("SHA");
-                md.update(signature.toByteArray());
-                // 转成16进制字符串
-                String sha1 = new BigInteger(1, md.digest()).toString(16).toUpperCase();
-                // 格式化成百度地图需要的 XX:XX:XX... 形式
-                StringBuilder formattedSHA1 = new StringBuilder();
-                for (int i = 0; i < sha1.length(); i += 2) {
-                    if (i != 0) {
-                        formattedSHA1.append(":");
-                    }
-                    formattedSHA1.append(sha1.substring(i, i + 2));
-                }
-                // 打印到Logcat
-                Log.i("BAIDU_MAP", "✅ 开发版SHA1: " + formattedSHA1);
-            }
-        } catch (Exception e) {
-            Log.e("BAIDU_MAP", "❌ 获取SHA1失败", e);
         }
     }
     private boolean isUserLoggedIn() {

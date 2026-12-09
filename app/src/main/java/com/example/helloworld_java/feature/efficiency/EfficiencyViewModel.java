@@ -184,7 +184,17 @@ public class EfficiencyViewModel extends AndroidViewModel {
         record.setDuration(seconds * 1000L);
         record.setStatus(completed ? TomatoRecord.STATUS_COMPLETED : TomatoRecord.STATUS_INTERRUPTED);
 
-        repository.insert(record, null);
+        repository.insert(record, new TomatoRepository.OnDone<Void>() {
+            @Override
+            public void onDone(Void ignored) {
+                // 成功时不需要额外动作：LiveData 查询会自动把新记录推到界面
+            }
+
+            @Override
+            public void onError(Exception e) {
+                message.setValue(new Event<>("记录保存失败，请重试"));
+            }
+        });
     }
 
     @Override

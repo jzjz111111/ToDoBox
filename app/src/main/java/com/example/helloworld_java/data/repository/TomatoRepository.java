@@ -33,6 +33,10 @@ public class TomatoRepository {
 
     public interface OnDone<T> {
         void onDone(T result);
+
+        /** 失败回调，默认空实现；关心错误的调用方覆盖它 */
+        default void onError(Exception e) {
+        }
     }
 
     private TomatoRepository(Context context) {
@@ -60,6 +64,9 @@ public class TomatoRepository {
                 }
             } catch (Exception e) {
                 Log.e(TAG, "保存番茄记录失败", e);
+                if (callback != null) {
+                    mainHandler.post(() -> callback.onError(e));
+                }
             }
         });
     }
@@ -74,6 +81,9 @@ public class TomatoRepository {
                 }
             } catch (Exception e) {
                 Log.e(TAG, "读取今日番茄数失败", e);
+                if (callback != null) {
+                    mainHandler.post(() -> callback.onError(e));
+                }
             }
         });
     }
@@ -123,6 +133,10 @@ public class TomatoRepository {
                 average = totalMs / dayCount;
             } catch (Exception e) {
                 Log.e(TAG, "日均时长计算失败", e);
+                if (callback != null) {
+                    mainHandler.post(() -> callback.onError(e));
+                }
+                return;
             }
             if (callback != null) {
                 long result = average;

@@ -6,6 +6,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -92,6 +93,13 @@ public class FocusFragment extends Fragment {
                 resId -> tvStatus.setText(resId == null ? R.string.ready_to_start : resId));
         viewModel.getTodayCount().observe(getViewLifecycleOwner(),
                 count -> tvTodayCount.setText(String.valueOf(count == null ? 0 : count)));
+
+        viewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
+            String text = event == null ? null : event.getContentIfNotHandled();
+            if (text != null && getContext() != null) {
+                Toast.makeText(getContext(), text, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void renderTime(Long millis) {

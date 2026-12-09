@@ -11,6 +11,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import com.example.helloworld_java.R;
+import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
 import com.example.helloworld_java.data.repository.TomatoRepository;
 
@@ -41,6 +42,7 @@ public class FocusViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> workMode = new MutableLiveData<>(true);
     private final MutableLiveData<Integer> todayCount = new MutableLiveData<>(0);
     private final MutableLiveData<Integer> statusRes = new MutableLiveData<>(R.string.ready_to_start);
+    private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final TomatoRepository repository;
@@ -96,6 +98,11 @@ public class FocusViewModel extends AndroidViewModel {
     /** 状态文案的字符串资源 id，交给 Fragment 用 getString 解析 */
     public LiveData<Integer> getStatusRes() {
         return statusRes;
+    }
+
+    /** 一次性提示：写记录失败等 */
+    public LiveData<Event<String>> getMessage() {
+        return message;
     }
 
     /* ---------------- 用户操作 ---------------- */
@@ -214,7 +221,17 @@ public class FocusViewModel extends AndroidViewModel {
         record.setDuration(duration);
         record.setStatus(status);
 
-        repository.insert(record, null);
+        repository.insert(record, new TomatoRepository.OnDone<Void>() {
+            @Override
+            public void onDone(Void ignored) {
+                // 成功无需处理
+            }
+
+            @Override
+            public void onError(Exception e) {
+                message.setValue(new Event<>("专注记录保存失败"));
+            }
+        });
     }
 
     @Override

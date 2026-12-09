@@ -53,6 +53,9 @@ public class HomeViewModel extends AndroidViewModel {
     /** 一次性事件：任务已存好，但系统不允许精确闹钟，需要引导用户去授权 */
     private final MutableLiveData<Event<Boolean>> exactAlarmPermissionEvent = new MutableLiveData<>();
 
+    /** 一次性事件：写操作失败时给用户的提示 */
+    private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
+
     private List<TodoTask> pendingTasks = Collections.emptyList();
     private List<TodoTask> completedTasks = Collections.emptyList();
 
@@ -80,18 +83,41 @@ public class HomeViewModel extends AndroidViewModel {
         return exactAlarmPermissionEvent;
     }
 
+    /** 观察它：写库失败时的提示文本 */
+    public LiveData<Event<String>> getMessage() {
+        return message;
+    }
+
     /**
      * 保存任务：id == 0 视为新增，否则是编辑。
      * 新增要等数据库回填自增 id 之后再排闹钟，否则所有新任务会用 id=0 互相覆盖。
      */
     public void saveTask(TodoTask task) {
         if (task.getId() == 0) {
-            repository.insert(task, id -> {
-                task.setId(id.intValue());
-                onTaskPersisted(task);
+            repository.insert(task, new TodoRepository.OnDone<Long>() {
+                @Override
+                public void onDone(Long id) {
+                    task.setId(id.intValue());
+                    onTaskPersisted(task);
+                }
+
+                @Override
+                public void onError(Exception e) {
+                    message.setValue(new Event<>("保存失败，请重试"));
+                }
             });
         } else {
-            repository.update(task, ignored -> onTaskPersisted(task));
+            repository.update(task, new TodoRepository.OnDone<Void>() {
+                @Override
+                public void onDone(Void ignored) {
+                    onTaskPersisted(task);
+                }
+
+                @Override
+                public void onError(Exception e) {
+                    message.setValue(new Event<>("保存失败，请重试"));
+                }
+            });
         }
     }
 
@@ -117,9 +143,17 @@ public class HomeViewModel extends AndroidViewModel {
 
     /** 删除任务：删库成功后再取消它可能存在的闹钟与通知 */
     public void deleteTask(TodoTask task) {
-        repository.delete(task, ignored -> {
-            ReminderScheduler.cancel(getApplication(), task.getId());
-            NotificationHelper.cancelShownNotification(getApplication(), task.getId());
+        repository.delete(task, new TodoRepository.OnDone<Void>() {
+            @Override
+            public void onDone(Void ignored) {
+                ReminderScheduler.cancel(getApplication(), task.getId());
+                NotificationHelper.cancelShownNotification(getApplication(), task.getId());
+            }
+
+            @Override
+            public void onError(Exception e) {
+                message.setValue(new Event<>("删除失败，请重试"));
+            }
         });
     }
 
@@ -128,9 +162,17 @@ public class HomeViewModel extends AndroidViewModel {
      * 这样列表位置、闹钟的 requestCode 都和删除前一致。
      */
     public void restoreTask(TodoTask task) {
-        repository.insert(task, id -> {
-            task.setId(id.intValue());
-            onTaskPersisted(task);
+        repository.insert(task, new TodoRepository.OnDone<Long>() {
+            @Override
+            public void onDone(Long id) {
+                task.setId(id.intValue());
+                onTaskPersisted(task);
+            }
+
+            @Override
+            public void onError(Exception e) {
+                message.setValue(new Event<>("撤销失败，请重试"));
+            }
         });
     }
 

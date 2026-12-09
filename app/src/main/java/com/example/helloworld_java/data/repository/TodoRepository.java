@@ -41,6 +41,16 @@ public class TodoRepository {
     /** 写操作完成后的回调，保证在主线程执行 */
     public interface OnDone<T> {
         void onDone(T result);
+
+        /**
+         * 失败回调。默认空实现，调用方不关心错误时可以不写。
+         *
+         * <p>为什么要有它：写操作（尤其是数据库）会失败，以前只在仓库里
+         * {@code Log.e} 一下就结束了，界面以为成功，用户看到“保存了但列表没变”。
+         * 现在失败必须有一条路径回到调用方。</p>
+         */
+        default void onError(Exception e) {
+        }
     }
 
     private TodoRepository(Context context) {
@@ -95,6 +105,9 @@ public class TodoRepository {
                 }
             } catch (Exception e) {
                 Log.e(TAG, "插入待办失败", e);
+                if (callback != null) {
+                    mainHandler.post(() -> callback.onError(e));
+                }
             }
         });
     }
@@ -108,6 +121,9 @@ public class TodoRepository {
                 }
             } catch (Exception e) {
                 Log.e(TAG, "更新待办失败", e);
+                if (callback != null) {
+                    mainHandler.post(() -> callback.onError(e));
+                }
             }
         });
     }
@@ -121,6 +137,9 @@ public class TodoRepository {
                 }
             } catch (Exception e) {
                 Log.e(TAG, "删除待办失败", e);
+                if (callback != null) {
+                    mainHandler.post(() -> callback.onError(e));
+                }
             }
         });
     }

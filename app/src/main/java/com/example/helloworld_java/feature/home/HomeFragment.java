@@ -171,6 +171,13 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
             }
             showExactAlarmPermissionDialog();
         });
+
+        viewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
+            String text = event == null ? null : event.getContentIfNotHandled();
+            if (text != null) {
+                Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void showExactAlarmPermissionDialog() {

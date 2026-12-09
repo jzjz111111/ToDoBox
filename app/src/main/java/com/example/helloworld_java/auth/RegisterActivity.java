@@ -1,42 +1,41 @@
 package com.example.helloworld_java.auth;
 
-import androidx.appcompat.app.AppCompatActivity;
-
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.text.InputType;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
+
 import com.example.helloworld_java.R;
 
+/**
+ * 注册界面：只收集输入、显示提示。
+ *
+ * <p>账号/密码的正则规则、两次密码比对、账号是否已注册，全部在
+ * {@link RegisterViewModel} 与 {@code UserRepository} 里，界面不再持有正则。</p>
+ */
 public class RegisterActivity extends AppCompatActivity {
-    private static final String TOAST_ACCOUNT_EMPTY = "请输入6-12位账号（字母/数字）";
-    private static final String TOAST_PWD_EMPTY = "请输入8-16位密码（含字母和数字）";
-    private static final String TOAST_CONFIRM_PWD_EMPTY = "请确认密码";
-    private static final String TOAST_PWD_NOT_MATCH = "两次输入的密码不一致";
-    private static final String TOAST_REGISTER_SUCCESS = "注册成功！即将返回登录页";
 
     private EditText etRegisterAccount;
     private EditText etRegisterPwd;
     private EditText etRegisterConfirmPwd;
     private Button btnRegister;
     private Button btnBackLogin;
-    private SharedPreferences sharedPreferences;
 
+    private RegisterViewModel viewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        initSharedPreferences();
         setContentView(R.layout.activity_register);
         initViews();
         setEditTextProperties();
+        initViewModel();
         bindButtonClick();
-
     }
-
 
     private void initViews() {
         etRegisterAccount = findViewById(R.id.et_register_account);
@@ -47,7 +46,6 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void setEditTextProperties() {
-
         etRegisterAccount.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         etRegisterAccount.setHint("6-12位账号（字母/数字）");
 
@@ -58,56 +56,32 @@ public class RegisterActivity extends AppCompatActivity {
         etRegisterConfirmPwd.setHint("再次输入密码");
     }
 
-    private void bindButtonClick() {
-            btnRegister.setOnClickListener(v -> {
-            String account = etRegisterAccount.getText().toString().trim();
-            String pwd = etRegisterPwd.getText().toString().trim();
-            String confirmPwd = etRegisterConfirmPwd.getText().toString().trim();
-            if (!checkAccountValid(account)) {
-                showToast(TOAST_ACCOUNT_EMPTY);
-            } else if (pwd.isEmpty()) {
-                showToast(TOAST_PWD_EMPTY);
-            } else if (confirmPwd.isEmpty()) {
-                showToast(TOAST_CONFIRM_PWD_EMPTY);
-            } else if (!checkPwdValid(pwd)) {
-                showToast(TOAST_PWD_EMPTY);
-            } else if (!pwd.equals(confirmPwd)) {
-                showToast(TOAST_PWD_NOT_MATCH);
-            } else {
-                showToast(TOAST_REGISTER_SUCCESS);
-                saveUserInfo(account,pwd);
-                finish();
+    private void initViewModel() {
+        viewModel = new ViewModelProvider(this).get(RegisterViewModel.class);
+
+        viewModel.getMessage().observe(this, event -> {
+            String text = event == null ? null : event.getContentIfNotHandled();
+            if (text != null) {
+                Toast.makeText(getApplicationContext(), text, Toast.LENGTH_SHORT).show();
             }
         });
-            btnBackLogin.setOnClickListener(v -> finish());
+
+        viewModel.getRegisterSuccess().observe(this, event -> {
+            Boolean success = event == null ? null : event.getContentIfNotHandled();
+            if (success == null || !success) {
+                return;
+            }
+            Toast.makeText(getApplicationContext(), "注册成功！即将返回登录页", Toast.LENGTH_SHORT).show();
+            finish();
+        });
     }
 
-    private boolean checkAccountValid(String account) {
-        if (account.isEmpty()) return false;
-        String accountRegex = "^[A-Za-z0-9]{6,12}$";
-        return account.matches(accountRegex);
-    }
+    private void bindButtonClick() {
+        btnRegister.setOnClickListener(v -> viewModel.register(
+                etRegisterAccount.getText().toString().trim(),
+                etRegisterPwd.getText().toString().trim(),
+                etRegisterConfirmPwd.getText().toString().trim()));
 
-
-    private boolean checkPwdValid(String pwd) {
-        if (pwd.isEmpty()) return false;
-        String pwdRegex = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,16}$";
-        return pwd.matches(pwdRegex);
-    }
-
-    private void showToast(String message) {
-        Toast.makeText(getApplicationContext(), message, Toast.LENGTH_SHORT).show();
-    }
-    private void initSharedPreferences(){
-        sharedPreferences=getSharedPreferences("user_info",MODE_PRIVATE);
-    }
-    private void saveUserInfo(String account,String pwd){
-        if (sharedPreferences.contains(account)) {
-            showToast("该用户名已被注册");
-            return;
-        }
-        SharedPreferences.Editor editor=sharedPreferences.edit();
-        editor.putString(account,pwd);
-        editor.apply();
+        btnBackLogin.setOnClickListener(v -> finish());
     }
 }

@@ -2,7 +2,6 @@ package com.example.helloworld_java.app;
 
 import android.Manifest;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -19,6 +18,7 @@ import java.security.MessageDigest;
 import java.math.BigInteger;
 
 import com.example.helloworld_java.auth.LoginActivity;
+import com.example.helloworld_java.data.repository.UserRepository;
 import com.example.helloworld_java.feature.efficiency.EfficiencyFragment;
 import com.example.helloworld_java.feature.profile.ProfileFragment;
 import com.example.helloworld_java.R;
@@ -75,8 +75,7 @@ public class MainActivity extends AppCompatActivity {
         }
     }
     private boolean isUserLoggedIn() {
-        SharedPreferences autoLoginSp = getSharedPreferences("auto_login", MODE_PRIVATE);
-        return autoLoginSp.getBoolean("is_auto_login", false);
+        return UserRepository.getInstance(this).isAutoLogin();
     }
 
     private void redirectToLogin() {

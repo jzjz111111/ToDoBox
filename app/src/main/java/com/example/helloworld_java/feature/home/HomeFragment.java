@@ -91,7 +91,25 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
         super.onViewCreated(view, savedInstanceState);
         viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
         observeViewModel();
+        listenTaskEditorResult();
         checkNotificationPermission();
+    }
+
+    /**
+     * 接收编辑弹窗回传的任务。
+     *
+     * <p>用 Fragment Result 而不是给弹窗挂 listener：弹窗在转屏后会被系统重建，
+     * listener 字段是 null，点保存就会静默失败；Fragment Result 走的是
+     * FragmentManager，重建后依然能送达。</p>
+     */
+    private void listenTaskEditorResult() {
+        getParentFragmentManager().setFragmentResultListener(
+                TaskEditorDialog.REQUEST_KEY, this, (requestKey, result) -> {
+                    TodoTask task = (TodoTask) result.getSerializable(TaskEditorDialog.RESULT_TASK);
+                    if (task != null) {
+                        viewModel.saveTask(task);
+                    }
+                });
     }
 
     private void initViews(View view) {
@@ -198,11 +216,9 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
 
     @Override
     public void onTaskClick(TodoTask task) {
-        TaskEditorDialog dialog = new TaskEditorDialog();
         // 传副本：对话框会改字段，别把列表里正在被 DiffUtil 比较的对象改脏
-        dialog.setTaskToEdit(task.copy());
-        dialog.setOnTaskSavedListener(viewModel::saveTask);
-        dialog.show(getParentFragmentManager(), "EditTaskDialog");
+        TaskEditorDialog.newInstance(task.copy())
+                .show(getParentFragmentManager(), "TaskEditorDialog");
     }
 
     @Override
@@ -211,9 +227,8 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
     }
 
     private void showAddTaskDialog() {
-        TaskEditorDialog dialog = new TaskEditorDialog();
-        dialog.setOnTaskSavedListener(viewModel::saveTask);
-        dialog.show(getParentFragmentManager(), "TaskEditorDialog");
+        TaskEditorDialog.newInstance(null)
+                .show(getParentFragmentManager(), "TaskEditorDialog");
     }
 
     private void checkNotificationPermission() {

@@ -3,10 +3,17 @@ package com.example.helloworld_java.data.local.entity;
 import androidx.room.ColumnInfo;
 import androidx.room.Entity;
 import androidx.room.PrimaryKey;
+import java.io.Serializable;
 import java.util.Date;
 
 @Entity(tableName = "todo_tasks")
-public class TodoTask {
+public class TodoTask implements Serializable {
+
+    /**
+     * 序列化版本号：Bundle / Intent 传递对象时用它判断“存进去的类和现在的类是不是同一个版本”。
+     * 只在实体结构发生不兼容变化时才需要改它。
+     */
+    private static final long serialVersionUID = 1L;
 
     @PrimaryKey(autoGenerate = true)
     private int id;

@@ -3,6 +3,8 @@ package com.example.helloworld_java.data.local.prefs;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.example.helloworld_java.data.local.security.SecretStore;
+
 /**
  * 账号相关存储的**唯一入口**：所有键名、文件名都只在这里出现一次。
  *
@@ -32,9 +34,12 @@ public class UserPreferences {
     private final SharedPreferences userInfo;
     private final SharedPreferences autoLogin;
     private final SharedPreferences loginMemory;
+    /** 加解密需要 Context（Keystore 是系统服务） */
+    private final Context appContext;
 
     public UserPreferences(Context context) {
         Context app = context.getApplicationContext();
+        appContext = app;
         userInfo = app.getSharedPreferences(FILE_USER_INFO, Context.MODE_PRIVATE);
         autoLogin = app.getSharedPreferences(FILE_AUTO_LOGIN, Context.MODE_PRIVATE);
         loginMemory = app.getSharedPreferences(FILE_LOGIN_MEMORY, Context.MODE_PRIVATE);
@@ -110,16 +115,42 @@ public class UserPreferences {
         return loginMemory.getString(KEY_REMEMBER_ACCOUNT, "");
     }
 
+    /**
+     * 取回记住的密码（需要能还原成明文填进输入框，所以是“可逆加密”而不是哈希）。
+     *
+     * <p>兼容历史数据：老版本直接存明文，读到没有 {@code enc:} 前缀的值时，
+     * 原样返回并顺手升级成密文，老用户无感知。</p>
+     */
     public String getRememberedPassword() {
-        return loginMemory.getString(KEY_REMEMBER_PASSWORD, "");
+        String raw = loginMemory.getString(KEY_REMEMBER_PASSWORD, "");
+        if (raw == null || raw.isEmpty()) {
+            return "";
+        }
+        // 历史明文：迁移成密文后再返回
+        if (!raw.startsWith(SecretStore.CIPHER_PREFIX)) {
+            String encrypted = SecretStore.encrypt(appContext, raw);
+            if (encrypted != null) {
+                loginMemory.edit().putString(KEY_REMEMBER_PASSWORD, encrypted).apply();
+            }
+            return raw;
+        }
+        String plain = SecretStore.decrypt(appContext, raw);
+        // 密钥失效（换机、清数据）时解不出来：返回空串，让用户重新输入
+        return plain == null ? "" : plain;
     }
 
     public void saveRemembered(String account, String password) {
-        loginMemory.edit()
+        String stored = SecretStore.encrypt(appContext, password);
+        SharedPreferences.Editor editor = loginMemory.edit()
                 .putString(KEY_REMEMBER_ACCOUNT, account)
-                .putString(KEY_REMEMBER_PASSWORD, password)
-                .putBoolean(KEY_REMEMBER, true)
-                .apply();
+                .putBoolean(KEY_REMEMBER, true);
+        if (stored != null) {
+            editor.putString(KEY_REMEMBER_PASSWORD, stored);
+        } else {
+            // 加密不可用（极少数机型/Keystore 异常）：宁可不记住密码，也不落明文
+            editor.remove(KEY_REMEMBER_PASSWORD);
+        }
+        editor.apply();
     }
 
     public void clearRemembered() {

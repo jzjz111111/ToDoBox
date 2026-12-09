@@ -103,20 +103,31 @@ public final class ReminderScheduler {
      * <ul>
      *   <li>App 每次进程启动（用户手动打开、系统拉起）；</li>
      *   <li>App 被覆盖安装后（安装更新会取消该应用所有已排闹钟）；</li>
-     *   <li>被系统或 ROM 清理过闹钟之后（例如“强行停止”、省电策略）。</li>
+     *   <li>被系统或 ROM 清理过闹钟之后（例如“强行停止”、省电策略）；</li>
+     *   <li>手机重启后（{@link BootReceiver}）。</li>
      * </ul>
      *
      * <p>里面要查数据库，属于阻塞操作，所以固定放在后台线程，绝不占用主线程。</p>
      */
     public static void rescheduleAll(Context context) {
+        new Thread(() -> rescheduleAllBlocking(context), "reschedule-reminders").start();
+    }
+
+    /**
+     * 重排的“同步版”：自己不开线程，由调用方决定放在哪个后台线程里。
+     *
+     * <p>为什么要把同步版暴露出来：广播接收器（如 {@link BootReceiver}）必须在
+     * {@code goAsync()} 拿到的线程里完成工作，它需要的是“干完活再返回”的同步方法，
+     * 而不是一个自己开线程、立刻返回的版本。重排逻辑只有这一份实现，
+     * 两个入口共用，避免以后改了这里忘了那里。</p>
+     */
+    public static void rescheduleAllBlocking(Context context) {
         final Context appContext = context.getApplicationContext();
-        new Thread(() -> {
-            List<TodoTask> tasks = TodoRepository.getInstance(appContext)
-                    .getFutureRemindersBlocking(new Date());
-            for (TodoTask task : tasks) {
-                schedule(appContext, task);
-            }
-        }, "reschedule-reminders").start();
+        List<TodoTask> tasks = TodoRepository.getInstance(appContext)
+                .getFutureRemindersBlocking(new Date());
+        for (TodoTask task : tasks) {
+            schedule(appContext, task);
+        }
     }
 
     /**

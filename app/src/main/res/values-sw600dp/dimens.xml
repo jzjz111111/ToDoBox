@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        平板（sw600dp 及以上）的尺寸覆盖。
+
+        只覆盖 token，不改布局：所有页面都引用 space_* / text_*，
+        所以这里调大刻度，全项目一起变宽松，不会出现「某个页面忘了改」。
+    -->
+    <dimen name="space_4">24dp</dimen>
+    <dimen name="space_5">32dp</dimen>
+    <dimen name="space_6">40dp</dimen>
+
+    <dimen name="text_headline">32sp</dimen>
+    <dimen name="text_stat">32sp</dimen>
+</resources>

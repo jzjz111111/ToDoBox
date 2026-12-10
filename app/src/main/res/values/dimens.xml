@@ -24,6 +24,12 @@
     <!-- 最小可点击尺寸：Material 规范 48dp，低于这个值手指容易点不中 -->
     <dimen name="touch_target">48dp</dimen>
 
+    <!--
+        表单最大宽度：手机上屏幕本来就比它窄，不生效；
+        平板上把登录/注册表单限制在 480dp 并居中，避免输入框横跨整块屏幕。
+    -->
+    <dimen name="form_max_width">480dp</dimen>
+
     <!-- 字号层级：只保留 5 档 -->
     <dimen name="text_caption">12sp</dimen>
     <dimen name="text_body">14sp</dimen>

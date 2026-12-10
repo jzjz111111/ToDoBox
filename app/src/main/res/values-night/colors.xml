@@ -12,6 +12,7 @@
     <color name="on_primary">#FF121212</color>
 
     <color name="bottom_nav_selected">#3FA3AD</color>
+    <color name="bottom_nav_unselected">#8E8E8E</color>
     <color name="bottom_nav_background">#FF1E1E1E</color>
     <color name="primary_dark">#2A7C86</color>
 </resources>

@@ -1,12 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- 选中状态 -->
-    <item android:color="@color/bottom_nav_selected" android:state_checked="true" />
-
-    <!-- 其他状态（可选） -->
-    <item android:color="@color/bottom_nav_selected" android:state_selected="true" />
-    <item android:color="@color/bottom_nav_selected" android:state_activated="true" />
-
-    <!-- 默认状态（不指定任何条件） -->
-    <item android:color="@color/bottom_nav_unselected" />
+    <!-- 选中：跟随主题色；未选中：次要文字色。
+         用 ?attr 而不是写死色值，切换主题色 / 深色模式时自动跟着变。 -->
+    <item android:color="?attr/colorPrimary" android:state_checked="true" />
+    <item android:color="?attr/colorOnSurfaceVariant" />
 </selector>

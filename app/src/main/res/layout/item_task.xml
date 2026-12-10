@@ -1,101 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.HelloWorldJava.Card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_margin="8dp"
-    app:cardCornerRadius="8dp"
-    app:cardElevation="2dp">
+    android:layout_marginBottom="@dimen/space_2">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:background="?attr/selectableItemBackground">
+        android:padding="@dimen/space_4">
 
         <CheckBox
             android:id="@+id/cb_completed"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:buttonTint="?attr/colorPrimary"
+            app:layout_constraintBottom_toBottomOf="@+id/tv_task_title"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/tv_task_title" />
 
         <TextView
             android:id="@+id/tv_task_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_2"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:text="@string/task_title"
-            android:textSize="16sp"
-            android:textColor="?attr/colorOnSurface"
-            android:textStyle="bold"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/cb_completed"
+            android:textAppearance="@style/TextAppearance.HelloWorldJava.Subtitle"
             app:layout_constraintEnd_toStartOf="@+id/iv_priority"
-            android:layout_marginStart="12dp" />
+            app:layout_constraintStart_toEndOf="@+id/cb_completed"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
             android:id="@+id/iv_priority"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:src="@android:drawable/star_big_on"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            android:layout_width="@dimen/icon_sm"
+            android:layout_height="@dimen/icon_sm"
+            android:layout_marginTop="@dimen/space_1"
+            android:contentDescription="@string/priority_label"
+            android:src="@drawable/ic_star_24"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
             android:id="@+id/tv_task_description"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/task_discription"
-            android:textSize="14sp"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:maxLines="2"
+            android:layout_marginTop="@dimen/space_1"
             android:ellipsize="end"
-            app:layout_constraintTop_toBottomOf="@+id/tv_task_title"
-            app:layout_constraintStart_toStartOf="@+id/tv_task_title"
-            app:layout_constraintEnd_toEndOf="parent"
-            android:layout_marginTop="4dp" />
-
-        <TextView
-            android:id="@+id/tv_due_date"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/date"
-            android:textSize="12sp"
+            android:maxLines="2"
+            android:text="@string/task_discription"
+            android:textAppearance="@style/TextAppearance.HelloWorldJava.Body"
             android:textColor="?attr/colorOnSurfaceVariant"
-            app:layout_constraintTop_toBottomOf="@+id/tv_task_description"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@+id/tv_task_title"
-            app:layout_constraintBottom_toBottomOf="parent"
-            android:layout_marginTop="8dp" />
+            app:layout_constraintTop_toBottomOf="@+id/tv_task_title" />
 
-
-        <TextView
-            android:id="@+id/tv_task_category"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginTop="12dp"
-            android:background="@drawable/bg_category_tag"
-            android:paddingHorizontal="6dp"
-            android:paddingVertical="2dp"
-            android:text="@string/work"
-            android:textColor="?attr/colorOnPrimary"
-            android:textSize="12sp"
-            app:layout_constraintEnd_toStartOf="@+id/iv_reminder"
-            app:layout_constraintHorizontal_bias="0.765"
-            app:layout_constraintStart_toEndOf="@+id/tv_due_date"
-            app:layout_constraintTop_toBottomOf="@+id/tv_task_description" />
-
-        <ImageView
-            android:id="@+id/iv_reminder"
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:src="@android:drawable/ic_lock_idle_alarm"
-            app:tint="?attr/colorOnSurface"
-            android:visibility="gone"
+            android:layout_marginTop="@dimen/space_2"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="@+id/tv_task_title"
+            app:layout_constraintTop_toBottomOf="@+id/tv_task_description">
+
+            <TextView
+                android:id="@+id/tv_due_date"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/date"
+                android:textAppearance="@style/TextAppearance.HelloWorldJava.Caption" />
+
+            <TextView
+                android:id="@+id/tv_task_category"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_2"
+                android:background="@drawable/bg_category_tag"
+                android:paddingHorizontal="@dimen/space_2"
+                android:paddingVertical="2dp"
+                android:text="@string/work"
+                android:textAppearance="@style/TextAppearance.HelloWorldJava.Caption"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/iv_reminder"
+                android:layout_width="@dimen/icon_sm"
+                android:layout_height="@dimen/icon_sm"
+                android:contentDescription="@string/reminder_label"
+                android:src="@android:drawable/ic_lock_idle_alarm"
+                android:visibility="gone"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
+        </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>

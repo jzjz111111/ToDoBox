@@ -81,6 +81,8 @@
     <string name="focus_pattern">专注模式</string>
     <string name="work">工作</string>
     <string name="date">2024-01-01</string>
+    <string name="reminder_label">提醒</string>
+    <string name="no_due_date">无截止日期</string>
     <string name="task_discription">任务描述...</string>
     <string name="no_info">暂无信息</string>
     <string name="streak_days">%d天</string>

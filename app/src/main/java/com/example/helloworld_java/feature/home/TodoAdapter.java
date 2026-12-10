@@ -116,7 +116,7 @@ public class TodoAdapter extends ListAdapter<TodoTask, TodoAdapter.TaskViewHolde
             if (task.getDueDate() != null) {
                 tvDueDate.setText(dateFormat.format(task.getDueDate()));
             } else {
-                tvDueDate.setText("无截止日期");
+                tvDueDate.setText(R.string.no_due_date);
             }
             setPriorityColor(task.getPriority());
             ivReminder.setVisibility(task.isHasReminder() ? View.VISIBLE : View.GONE);
@@ -131,6 +131,7 @@ public class TodoAdapter extends ListAdapter<TodoTask, TodoAdapter.TaskViewHolde
             tvTaskDescription.setAlpha(alpha);
             tvDueDate.setAlpha(alpha);
             tvTaskCategory.setAlpha(alpha);
+            ivPriority.setAlpha(alpha);
         }
 
         private void setPriorityColor(int priority) {

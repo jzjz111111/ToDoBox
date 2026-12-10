@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!--
+        文字样式：把「字号 + 颜色 + 粗细」打包成一套。
+        用法：android:textAppearance="@style/TextAppearance.HelloWorldJava.Title"
+
+        为什么需要它：原来每个 TextView 各写 textSize="14sp" textColor="?attr/..."，
+        15 个布局里出现了 9 种字号。样式统一后，改一次全项目生效。
+    -->
+    <!--
+        空的基础样式：下面 TextAppearance.HelloWorldJava.* 的父级。
+        Android 的样式名用点号表示继承关系，父级必须存在，否则 AAPT 会报
+        “resource style/TextAppearance.HelloWorldJava not found”。
+    -->
+    <style name="TextAppearance.HelloWorldJava" parent="TextAppearance.Material3.BodyMedium" />
+
+    <style name="TextAppearance.HelloWorldJava.Headline">
+        <item name="android:textSize">@dimen/text_headline</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.HelloWorldJava.Title">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.HelloWorldJava.Subtitle">
+        <item name="android:textSize">@dimen/text_subtitle</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.HelloWorldJava.Body">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.HelloWorldJava.Caption">
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.HelloWorldJava.Stat">
+        <item name="android:textSize">@dimen/text_stat</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!--
+        卡片：统一成「细描边 + 大圆角 + 几乎无阴影」。
+        阴影（elevation）在深色模式下几乎看不见，还容易显脏；描边两种模式下都成立。
+    -->
+    <style name="Widget.HelloWorldJava.Card" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">?attr/colorSurface</item>
+        <item name="cardCornerRadius">@dimen/radius_card</item>
+        <item name="cardElevation">1dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- 主按钮：底色跟随主题色，文字用 onPrimary 保证对比度 -->
+    <style name="Widget.HelloWorldJava.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">?attr/colorPrimary</item>
+        <item name="android:textColor">?attr/colorOnPrimary</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">@dimen/text_subtitle</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.HelloWorldJava.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">?attr/colorOutline</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+        <item name="cornerRadius">@dimen/radius_button</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+    </style>
+
+    <!-- 底部导航选中时的pill：用中性色，不跟主题色抢视觉 -->
+    <style name="Widget.HelloWorldJava.NavIndicator"
+        parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">?attr/colorSurfaceVariant</item>
+    </style>
+
+</resources>

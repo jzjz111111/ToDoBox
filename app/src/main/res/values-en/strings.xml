@@ -82,6 +82,8 @@
     <string name="focus_pattern">Focus mode</string>
     <string name="work">Work</string>
     <string name="date">2024-01-01</string>
+    <string name="reminder_label">Reminder</string>
+    <string name="no_due_date">No due date</string>
     <string name="task_discription">Task description…</string>
     <string name="no_info">No information</string>
     <string name="streak_days">%d days</string>

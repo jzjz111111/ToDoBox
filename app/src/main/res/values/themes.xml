@@ -17,6 +17,20 @@
     <style name="Base.Theme.HelloWorldJava" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/accent_teal</item>
         <item name="colorOnPrimary">@color/on_primary</item>
+
+        <!--
+            系统栏（状态栏 / 导航栏）也跟着主题走。
+            之前没设这两项，系统用 M3 默认的淡紫色，页面一打开顶部就断裂。
+
+            windowLightStatusBar 不能写死 true：浅色模式需要深色图标，
+            深色模式需要浅色图标。所以值放在 @bool/window_light_system_bars，
+            values 和 values-night 各给一份。
+        -->
+        <item name="android:statusBarColor">?attr/colorSurface</item>
+        <item name="android:navigationBarColor">?attr/colorSurface</item>
+        <item name="android:windowLightStatusBar">@bool/window_light_system_bars</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">@bool/window_light_system_bars</item>
+        <item name="android:windowBackground">?attr/colorSurface</item>
     </style>
 
     <style name="Theme.HelloWorldJava" parent="Base.Theme.HelloWorldJava" />

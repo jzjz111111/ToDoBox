@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="login_title">Sign in</string>
+    <string name="account_hint">Enter your account</string>
+    <string name="login_btn_text">Sign in</string>
+    <string name="pwd_hint">Enter your password</string>
+    <string name="register_btn_text">Sign up</string>
+    <string name="register_page_title">Registration page</string>
+    <string name="register_title">Create account</string>
+    <string name="register_account_hint">Enter an account name</string>
+    <string name="register_pwd_hint">Enter a password</string>
+    <string name="register_confirm_pwd_hint">Confirm password</string>
+    <string name="register_submit_btn_text">Create account</string>
+    <string name="back_login_btn_text">Back to sign in</string>
+    <string name="hint_account_label">Account: </string>
+    <string name="hint_pwd_label">Password: </string>
+    <string name="back_to_login">Back to sign in</string>
+    <string name="my_home_page">My home</string>
+    <string name="main_image_desc">Home image</string>
+    <string name="decorative_image_description">Decorative image</string>
+    <string name="log_out">Sign out</string>
+    <string name="menu_image_button">Menu</string>
+    <string name="username">Username</string>
+    <string name="email">user@example.com</string>
+    <string name="edit_profile">Edit profile</string>
+    <string name="change_password">Change password</string>
+    <string name="app_setting">Settings</string>
+    <string name="version">Version 1.0.0</string>
+    <string name="tv_focus">Pick a task to start focusing</string>
+    <string name="time_limit">25:00</string>
+    <string name="ready_to_start">Ready to start</string>
+    <string name="start">Start</string>
+    <string name="pause">Pause</string>
+    <string name="reset">Reset</string>
+    <string name="today_finished">Finished today: </string>
+    <string name="count"> 0</string>
+    <string name="number_clock"> pomodoros</string>
+    <string name="efficiency_statistics">Statistics</string>
+    <string name="today_statistics">Today</string>
+    <string name="finished_tomato">Pomodoros done</string>
+    <string name="focus_time">0</string>
+    <string name="priority_label">Priority</string>
+    <string name="category">Category</string>
+    <string name="task_title">Task title</string>
+    <string name="task_description">Description (optional)</string>
+    <string name="set_due_date">Set due date</string>
+    <string name="set_reminder_time">Set reminder</string>
+    <string name="add_new_task">New task</string>
+    <string name="homepage">Home</string>
+    <string name="focus">Focus</string>
+    <string name="efficiency">Stats</string>
+    <string name="profile">Me</string>
+    <string name="no_todo_task">No tasks yet</string>
+    <string name="add_first_task">Add your first task</string>
+    <string name="my_todo">My tasks</string>
+    <string name="unfinished">To do</string>
+    <string name="finished">Done</string>
+    <string name="icon_desc">Icon</string>
+    <string name="back">Back</string>
+    <string name="old_password">Current password</string>
+    <string name="new_password">New password (6-16 chars)</string>
+    <string name="confirm_new_password">Confirm new password</string>
+    <string name="confirm_change">Confirm</string>
+    <string name="save_change">Save</string>
+    <string name="e_mail">Email</string>
+    <string name="edit_user_profile">Edit profile</string>
+    <string name="no_record">No records</string>
+    <string name="today_record">📝 Today\'s records</string>
+    <string name="best_record">Best day</string>
+    <string name="continue_day">Streak</string>
+    <string name="zero_day">0 days</string>
+    <string name="average_time">Daily average</string>
+    <string name="zero_minute">0 min</string>
+    <string name="total_focus_time">Total focus time</string>
+    <string name="total_tomato_clock">Total pomodoros</string>
+    <string name="zero">0</string>
+    <string name="total_static">📈 Overall</string>
+    <string name="today_focus_time">Focus time today</string>
+    <string name="today_tomato_clock">Pomodoros today</string>
+    <string name="today_stat">📊 Today</string>
+    <string name="start_tomato_clock">🍅 Start a pomodoro</string>
+    <string name="focus_pattern">Focus mode</string>
+    <string name="work">Work</string>
+    <string name="date">2024-01-01</string>
+    <string name="task_discription">Task description…</string>
+    <string name="no_info">No information</string>
+    <string name="streak_days">%d days</string>
+    <string name="best_record_count">%d</string>
+    <string name="timer_initial_text">00:00</string>
+    <string name="focus_status_working">Focusing…</string>
+    <string name="focus_status_break">On a break…</string>
+    <string name="focus_status_break_done">Break is over!</string>
+    <string name="focus_status_ready_new">Ready for the next pomodoro</string>
+    <string name="focus_status_paused">Paused</string>
+    <string name="search">Search</string>
+    <string name="myLocation">My location</string>
+
+    <!-- App name / settings -->
+    <string name="app_name">ToDoBox</string>
+    <string name="section_general">General</string>
+    <string name="section_reminder">Reminders</string>
+    <string name="section_about">About</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_exact_alarm">Exact alarms</string>
+    <string name="settings_exact_alarm_desc">Allow to make reminders on time</string>
+    <string name="settings_notification">Notifications</string>
+    <string name="settings_notification_desc">You will miss reminders if disabled</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_app">App</string>
+    <string name="status_allowed">Allowed</string>
+    <string name="status_not_allowed">Not allowed</string>
+    <string name="status_turn_on">Turn on</string>
+    <string name="status_view">View</string>
+    <string name="exact_alarm_not_needed">Exact alarms are on by default on this Android version</string>
+    <string name="unknown_version">Unknown</string>
+
+    <!-- Dialog texts -->
+    <string name="language_dialog_title">Choose a language</string>
+    <string name="language_follow_system">Follow system</string>
+    <string name="language_zh">简体中文</string>
+    <string name="language_en">English</string>
+
+    <!-- UI texts moved out of Java -->
+    <string name="please_login_first">Please sign in first</string>
+    <string name="profile_center">Profile</string>
+    <string name="login_success">Signed in</string>
+    <string name="jumping_to_register">Opening sign-up</string>
+    <string name="register_pwd_rule_hint">8-16 characters with letters and digits</string>
+    <string name="register_confirm_hint">Enter the password again</string>
+    <string name="register_success">Account created, returning to sign in</string>
+    <string name="notification_permission_needed">Allow notifications to receive task reminders</string>
+    <string name="deleted_prefix">Deleted: %1$s</string>
+    <string name="undo">Undo</string>
+    <string name="exact_alarm_dialog_title">Make reminders on time</string>
+    <string name="exact_alarm_dialog_message">Your task is saved.\n\nAndroid limits exact alarms, so reminders may be a few minutes late. Allow it to get reminders on time.</string>
+    <string name="go_enable">Allow</string>
+    <string name="not_now">Not now</string>
+    <string name="dialog_title_edit_task">Edit task</string>
+    <string name="dialog_title_add_task">New task</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="minutes">min</string>
+    <string name="change_avatar">Change avatar</string>
+    <string name="take_photo">Take a photo</string>
+    <string name="pick_from_gallery">Choose from gallery</string>
+    <string name="profile_saved">Profile updated</string>
+    <string name="password_changed">Password changed</string>
+    <string name="due_date_format">Due: %1$s</string>
+    <string name="reminder_time_format">Remind: %1$s</string>
+
+    <!-- Map page -->
+    <string name="label_latitude">Latitude: </string>
+    <string name="label_longitude">Longitude: </string>
+    <string name="label_country">Country: </string>
+    <string name="label_province">Province: </string>
+    <string name="label_city">City: </string>
+    <string name="label_district">District: </string>
+    <string name="label_street">Street: </string>
+    <string name="permission_all_required">All permissions are required to use this feature</string>
+    <string name="unknown_error">Something went wrong</string>
+    <string name="location_init_failed">Failed to start location service: %1$s</string>
+
+    <!-- Business messages -->
+    <string name="message_save_failed">Couldn\'t save. Please try again.</string>
+    <string name="message_delete_failed">Couldn\'t delete. Please try again.</string>
+    <string name="message_restore_failed">Couldn\'t undo. Please try again.</string>
+    <string name="message_account_empty">Account and password can\'t be empty</string>
+    <string name="message_account_not_found">Account not found. Please sign up.</string>
+    <string name="message_wrong_password">Wrong password</string>
+    <string name="message_invalid_account">6-12 letters or digits</string>
+    <string name="message_invalid_password">8-16 characters with letters and digits</string>
+    <string name="message_password_mismatch">Passwords don\'t match</string>
+    <string name="message_account_exists">This account already exists</string>
+    <string name="message_not_logged_in">Session expired. Please sign in again.</string>
+    <string name="message_wrong_old_password">Current password is wrong</string>
+    <string name="message_new_password_rule">New password must be 8-16 characters with letters and digits</string>
+    <string name="message_confirm_mismatch">New passwords don\'t match</string>
+    <string name="message_input_old_password">Enter your current password</string>
+    <string name="message_invalid_email">Enter a valid email</string>
+    <string name="message_username_taken">This username is taken</string>
+    <string name="message_avatar_save_failed">Couldn\'t save the avatar</string>
+    <string name="message_title_empty">Please enter a title</string>
+    <string name="message_reminder_in_past">Reminder time can\'t be in the past</string>
+    <string name="message_focus_interrupted">Focused for %1$d min</string>
+    <string name="message_focus_started">Focus started</string>
+    <string name="message_focus_too_short">Too short</string>
+    <string name="message_tomato_done">Pomodoro complete!</string>
+    <string name="message_record_save_failed">Couldn\'t save the record. Please try again.</string>
+    <string name="message_focus_record_failed">Couldn\'t save the focus record</string>
+    <string name="duration_minutes">%1$d min</string>
+    <string name="duration_hours_minutes">%1$dh %2$dm</string>
+
+    <string-array name="priority_levels">
+        <item>Low</item>
+        <item>Medium</item>
+        <item>High</item>
+    </string-array>
+
+    <string-array name="task_categories">
+        <item>Work</item>
+        <item>Study</item>
+        <item>Life</item>
+        <item>Shopping</item>
+        <item>Health</item>
+        <item>Other</item>
+    </string-array>
+</resources>

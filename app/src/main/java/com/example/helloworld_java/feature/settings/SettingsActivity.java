@@ -8,8 +8,11 @@ import android.provider.Settings;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.app.NotificationManagerCompat;
+import androidx.core.os.LocaleListCompat;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.reminder.ReminderScheduler;
@@ -31,6 +34,12 @@ public class SettingsActivity extends AppCompatActivity {
 
     private TextView tvExactStatus;
     private TextView tvNotificationStatus;
+    private TextView tvLanguageValue;
+
+    /** 语言对话框里的三个选项，顺序与 {@link #applyLanguage(int)} 对应 */
+    private static final int LANG_FOLLOW_SYSTEM = 0;
+    private static final int LANG_CHINESE = 1;
+    private static final int LANG_ENGLISH = 2;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,9 +48,11 @@ public class SettingsActivity extends AppCompatActivity {
 
         tvExactStatus = findViewById(R.id.tv_exact_status);
         tvNotificationStatus = findViewById(R.id.tv_notification_status);
+        tvLanguageValue = findViewById(R.id.tv_language_value);
         TextView tvVersion = findViewById(R.id.tv_version);
         tvVersion.setText(getVersionName());
 
+        findViewById(R.id.row_language).setOnClickListener(v -> showLanguageDialog());
         findViewById(R.id.row_exact_alarm).setOnClickListener(v -> openExactAlarmSettings());
         findViewById(R.id.row_notification).setOnClickListener(v -> openNotificationSettings());
         findViewById(R.id.btn_back).setOnClickListener(v -> finish());
@@ -52,6 +63,7 @@ public class SettingsActivity extends AppCompatActivity {
         super.onResume();
         // 用户可能刚从系统设置页返回，每次回到前台都重新读一次状态
         refreshStatus();
+        refreshLanguageValue();
     }
 
     private void refreshStatus() {
@@ -83,6 +95,85 @@ public class SettingsActivity extends AppCompatActivity {
             return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
         } catch (PackageManager.NameNotFoundException e) {
             return getString(R.string.unknown_version);
+        }
+    }
+
+    /* ---------------- 语言切换 ---------------- */
+
+    private void refreshLanguageValue() {
+        LocaleListCompat locales = AppCompatDelegate.getApplicationLocales();
+        if (locales.isEmpty()) {
+            // 空列表 = 没有单独设置，跟随系统
+            tvLanguageValue.setText(R.string.language_follow_system);
+            return;
+        }
+        String tag = locales.toLanguageTags();
+        if (tag.startsWith("zh")) {
+            tvLanguageValue.setText(R.string.language_zh);
+        } else if (tag.startsWith("en")) {
+            tvLanguageValue.setText(R.string.language_en);
+        } else {
+            tvLanguageValue.setText(tag);
+        }
+    }
+
+    private void showLanguageDialog() {
+        CharSequence[] items = {
+                getString(R.string.language_follow_system),
+                getString(R.string.language_zh),
+                getString(R.string.language_en)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.language_dialog_title)
+                .setSingleChoiceItems(items, currentLanguageIndex(), (dialog, which) -> {
+                    applyLanguage(which);
+                    dialog.dismiss();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private int currentLanguageIndex() {
+        LocaleListCompat locales = AppCompatDelegate.getApplicationLocales();
+        if (locales.isEmpty()) {
+            return LANG_FOLLOW_SYSTEM;
+        }
+        String tag = locales.toLanguageTags();
+        if (tag.startsWith("zh")) {
+            return LANG_CHINESE;
+        }
+        if (tag.startsWith("en")) {
+            return LANG_ENGLISH;
+        }
+        return LANG_FOLLOW_SYSTEM;
+    }
+
+    /**
+     * 应用语言。
+     *
+     * <p>{@code AppCompatDelegate.setApplicationLocales} 会：</p>
+     * <ol>
+     *   <li>把选择持久化（Manifest 里 {@code autoStoreLocales=true} 打开时）；</li>
+     *   <li>更新资源配置；</li>
+     *   <li><b>自动重建当前 Activity</b>，让新语言立刻生效 —— 不需要手动 recreate。</li>
+     * </ol>
+     *
+     * <p>传空列表表示“清除应用级设置，回到跟随系统”。</p>
+     */
+    private void applyLanguage(int which) {
+        switch (which) {
+            case LANG_CHINESE:
+                AppCompatDelegate.setApplicationLocales(
+                        LocaleListCompat.forLanguageTags("zh-CN"));
+                break;
+            case LANG_ENGLISH:
+                AppCompatDelegate.setApplicationLocales(
+                        LocaleListCompat.forLanguageTags("en"));
+                break;
+            case LANG_FOLLOW_SYSTEM:
+            default:
+                AppCompatDelegate.setApplicationLocales(LocaleListCompat.getEmptyLocaleList());
+                break;
         }
     }
 }

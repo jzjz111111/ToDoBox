@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  声明本应用支持的语言。
+  Android 13（API 33）起，系统「设置 → 应用 → 语言」会读取这个文件，
+  只列出这里声明过的语言。
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="zh-CN" />
+    <locale android:name="en" />
+</locale-config>

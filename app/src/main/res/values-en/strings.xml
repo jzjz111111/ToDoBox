@@ -108,8 +108,6 @@
     <string name="notification_focus_break_long">Four pomodoros done — take a 15-minute break</string>
     <string name="notification_focus_work_title">Break is over</string>
     <string name="notification_focus_work_text">Time to start your next pomodoro</string>
-    <string name="search">Search</string>
-    <string name="my_location">My location</string>
 
     <!-- App name / settings -->
     <string name="app_name">ToDoBox</string>
@@ -177,16 +175,7 @@
     <string name="reminder_time_format">Remind: %1$s</string>
 
     <!-- Map page -->
-    <string name="label_latitude">Latitude: </string>
-    <string name="label_longitude">Longitude: </string>
-    <string name="label_country">Country: </string>
-    <string name="label_province">Province: </string>
-    <string name="label_city">City: </string>
-    <string name="label_district">District: </string>
-    <string name="label_street">Street: </string>
-    <string name="permission_all_required">All permissions are required to use this feature</string>
     <string name="unknown_error">Something went wrong</string>
-    <string name="location_init_failed">Failed to start location service: %1$s</string>
 
     <!-- Business messages -->
     <string name="message_save_failed">Couldn\'t save. Please try again.</string>

@@ -107,8 +107,6 @@
     <string name="notification_focus_break_long">完成 4 个番茄，长休息 15 分钟</string>
     <string name="notification_focus_work_title">休息结束</string>
     <string name="notification_focus_work_text">开始下一个番茄吧</string>
-    <string name="search">搜索</string>
-    <string name="my_location">我的位置</string>
 
     <!-- 应用名 / 设置页 -->
     <string name="app_name">待办事项</string>
@@ -173,17 +171,7 @@
     <string name="due_date_format">截止日期：%1$s</string>
     <string name="reminder_time_format">提醒时间：%1$s</string>
 
-    <!-- 地图页 -->
-    <string name="label_latitude">纬度：</string>
-    <string name="label_longitude">经度：</string>
-    <string name="label_country">国家：</string>
-    <string name="label_province">省：</string>
-    <string name="label_city">市：</string>
-    <string name="label_district">区：</string>
-    <string name="label_street">街道：</string>
-    <string name="permission_all_required">必须同意所有权限才能使用本程序</string>
     <string name="unknown_error">发生未知错误</string>
-    <string name="location_init_failed">定位服务初始化失败：%1$s</string>
 
     <!-- 业务提示（由 ViewModel 通过 UiText 发出，界面按当前语言解析） -->
     <string name="message_save_failed">保存失败，请重试</string>

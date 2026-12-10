@@ -18,18 +18,6 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageButton
-        android:id="@+id/btn_search"
-        android:layout_width="@dimen/touch_target"
-        android:layout_height="@dimen/touch_target"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:contentDescription="@string/search"
-        android:src="@drawable/ic_search_24"
-        app:layout_constraintBottom_toBottomOf="@+id/tv_title"
-        app:layout_constraintEnd_toStartOf="@+id/btn_add_task"
-        app:layout_constraintTop_toTopOf="@+id/tv_title"
-        app:tint="?attr/colorOnSurfaceVariant" />
-
-    <ImageButton
         android:id="@+id/btn_add_task"
         android:layout_width="@dimen/touch_target"
         android:layout_height="@dimen/touch_target"

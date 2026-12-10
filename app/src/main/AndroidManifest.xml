@@ -5,12 +5,6 @@
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
         android:name=".app.ToDoBoxApp"
@@ -37,9 +31,6 @@
                 android:name="autoStoreLocales"
                 android:value="true" />
         </service>
-        <meta-data
-            android:name="com.baidu.lbsapi.API_KEY"
-            android:value="ZC4OASC2bzf10qKyEJ8hKZqiZTDc2kFz" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.example.helloworld_java.provider"
@@ -77,12 +68,6 @@
        <activity
            android:name=".feature.settings.SettingsActivity"
            android:exported="false"/>
-        <activity
-            android:name=".feature.web.WebViewActivity"
-            android:exported="false"/>
-        <activity
-            android:name=".feature.location.LocationActivity"
-            android:exported="false"/>
         <receiver
             android:name=".data.platform.reminder.AlarmReceiver"
             android:enabled="true"

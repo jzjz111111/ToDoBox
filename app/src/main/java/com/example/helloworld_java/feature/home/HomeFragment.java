@@ -33,7 +33,6 @@ import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.data.repository.TodoRepository;
 import com.example.helloworld_java.data.platform.reminder.AndroidReminderGateway;
 import com.example.helloworld_java.data.platform.reminder.ReminderScheduler;
-import com.example.helloworld_java.feature.web.WebViewActivity;
 import com.example.helloworld_java.feature.home.TaskEditorDialog;
 import com.example.helloworld_java.feature.home.HomeViewModel;
 import com.google.android.material.snackbar.Snackbar;
@@ -55,7 +54,6 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
     private RecyclerView recyclerTasks;
     private TaskAdapter todoAdapter;
     private ImageButton btnAddTask;
-    private ImageButton btnSearch;
     private Button btnAddFirstTask;
     private TextView tvPendingCount;
     private TextView tvCompletedCount;
@@ -124,7 +122,6 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
     private void initViews(View view) {
         recyclerTasks = view.findViewById(R.id.recycler_tasks);
         btnAddTask = view.findViewById(R.id.btn_add_task);
-        btnSearch = view.findViewById(R.id.btn_search);
         btnAddFirstTask = view.findViewById(R.id.btn_add_first_task);
         tvPendingCount = view.findViewById(R.id.tv_pending_count);
         tvCompletedCount = view.findViewById(R.id.tv_completed_count);
@@ -134,7 +131,6 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
     private void bindButtonClicks() {
         btnAddTask.setOnClickListener(v -> showAddTaskDialog());
         btnAddFirstTask.setOnClickListener(v -> showAddTaskDialog());
-        btnSearch.setOnClickListener(v -> startActivity(new Intent(requireContext(), WebViewActivity.class)));
     }
 
     private void setupRecyclerView() {

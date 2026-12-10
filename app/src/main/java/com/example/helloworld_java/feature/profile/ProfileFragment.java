@@ -29,7 +29,6 @@ import com.example.helloworld_java.ui.text.UiText;
 import com.example.helloworld_java.data.model.UserProfile;
 import com.example.helloworld_java.data.repository.UserRepository;
 import com.example.helloworld_java.feature.settings.SettingsActivity;
-import com.example.helloworld_java.feature.location.LocationActivity;
 
 import java.io.File;
 
@@ -51,7 +50,6 @@ public class ProfileFragment extends Fragment {
     private View rowEditProfile;
     private View rowChangePassword;
     private View rowSettings;
-    private View rowLocation;
 
     private ImageView ivAvatar;
     private Uri imageUri;
@@ -123,7 +121,6 @@ public class ProfileFragment extends Fragment {
         rowEditProfile = view.findViewById(R.id.row_edit_profile);
         rowChangePassword = view.findViewById(R.id.row_change_password);
         rowSettings = view.findViewById(R.id.row_settings);
-        rowLocation = view.findViewById(R.id.my_location);
     }
 
     private void observeViewModel() {
@@ -176,8 +173,6 @@ public class ProfileFragment extends Fragment {
                 startActivity(new Intent(requireContext(), ChangePasswordActivity.class)));
         rowSettings.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), SettingsActivity.class)));
-        rowLocation.setOnClickListener(v ->
-                startActivity(new Intent(requireContext(), LocationActivity.class)));
     }
 
     private void showAvatarPickerDialog() {

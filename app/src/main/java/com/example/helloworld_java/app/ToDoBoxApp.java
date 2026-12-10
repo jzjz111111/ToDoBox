@@ -16,10 +16,9 @@ import com.example.helloworld_java.ui.theme.ThemeManager;
  *       重排一次就恢复了。</li>
  * </ol>
  *
- * <p>这里刻意只做“轻、稳、和进程生死强相关”的事。
- * 百度地图 SDK 的初始化已经搬到 {@link com.example.helloworld_java.feature.location.BaiduMapInitializer}，
- * 只在真正打开地图页时执行 —— 因为本方法也会在“系统为发一条提醒广播而冷启动进程”时执行，
- * 在这里加载地图会让通知变慢，SDK 出错还会连带进程一起崩掉。</p>
+ * <p>这里刻意只做“轻、稳、和进程生死强相关”的事：加载第三方 SDK、
+ * 开启数据库、初始化网络栈都不放在这里 —— 因为本方法也会在“系统为发一条提醒广播
+ * 而冷启动进程”时执行，在这里做重活会让通知变慢，SDK 出错还会连带进程一起崩掉。</p>
  */
 public class ToDoBoxApp extends Application {
 

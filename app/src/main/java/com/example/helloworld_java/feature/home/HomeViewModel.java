@@ -7,8 +7,8 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.core.Event;
 import com.example.helloworld_java.ui.text.UiText;
-import com.example.helloworld_java.data.local.entity.TodoTask;
-import com.example.helloworld_java.data.repository.TodoRepository;
+import com.example.helloworld_java.domain.model.TaskItem;
+import com.example.helloworld_java.domain.repository.TaskRepository;
 import com.example.helloworld_java.domain.reminder.ReminderGateway;
 import com.example.helloworld_java.R;
 
@@ -29,11 +29,11 @@ public class HomeViewModel extends ViewModel {
 
     /** 一次性的界面状态：列表 + 两个计数，避免 UI 层东拼西凑 */
     public static class UiState {
-        public final List<TodoTask> tasks;
+        public final List<TaskItem> tasks;
         public final int pendingCount;
         public final int completedCount;
 
-        UiState(List<TodoTask> tasks, int pendingCount, int completedCount) {
+        UiState(List<TaskItem> tasks, int pendingCount, int completedCount) {
             this.tasks = tasks;
             this.pendingCount = pendingCount;
             this.completedCount = completedCount;
@@ -44,7 +44,7 @@ public class HomeViewModel extends ViewModel {
         }
     }
 
-    private final TodoRepository repository;
+    private final TaskRepository repository;
     /** 提醒能力：接口而非 static 工具类，便于测试时替换实现 */
     private final ReminderGateway reminders;
     private final MediatorLiveData<UiState> uiState = new MediatorLiveData<>();
@@ -55,10 +55,10 @@ public class HomeViewModel extends ViewModel {
     /** 一次性事件：写操作失败时给用户的提示 */
     private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
 
-    private List<TodoTask> pendingTasks = Collections.emptyList();
-    private List<TodoTask> completedTasks = Collections.emptyList();
+    private List<TaskItem> pendingTasks = Collections.emptyList();
+    private List<TaskItem> completedTasks = Collections.emptyList();
 
-    public HomeViewModel(TodoRepository repository, ReminderGateway reminders) {
+    public HomeViewModel(TaskRepository repository, ReminderGateway reminders) {
         this.repository = repository;
         this.reminders = reminders;
 
@@ -91,9 +91,9 @@ public class HomeViewModel extends ViewModel {
      * 保存任务：id == 0 视为新增，否则是编辑。
      * 新增要等数据库回填自增 id 之后再排闹钟，否则所有新任务会用 id=0 互相覆盖。
      */
-    public void saveTask(TodoTask task) {
+    public void saveTask(TaskItem task) {
         if (task.getId() == 0) {
-            repository.insert(task, new TodoRepository.OnDone<Long>() {
+            repository.insert(task, new TaskRepository.OnDone<Long>() {
                 @Override
                 public void onDone(Long id) {
                     task.setId(id.intValue());
@@ -106,7 +106,7 @@ public class HomeViewModel extends ViewModel {
                 }
             });
         } else {
-            repository.update(task, new TodoRepository.OnDone<Void>() {
+            repository.update(task, new TaskRepository.OnDone<Void>() {
                 @Override
                 public void onDone(Void ignored) {
                     onTaskPersisted(task);
@@ -121,7 +121,7 @@ public class HomeViewModel extends ViewModel {
     }
 
     /** 数据已经落库之后才做的事：排闹钟 + 判断要不要提示授权 */
-    private void onTaskPersisted(TodoTask task) {
+    private void onTaskPersisted(TaskItem task) {
         rescheduleReminder(task);
 
         boolean hasFutureReminder = !task.isCompleted()
@@ -133,16 +133,16 @@ public class HomeViewModel extends ViewModel {
     }
 
     /** 勾选/取消勾选完成 */
-    public void setCompleted(TodoTask task, boolean completed) {
+    public void setCompleted(TaskItem task, boolean completed) {
         // 同样用副本，避免直接改动列表里的对象导致 DiffUtil 判断“没变化”
-        TodoTask updated = task.copy();
+        TaskItem updated = task.copy();
         updated.setCompleted(completed);
         saveTask(updated);
     }
 
     /** 删除任务：删库成功后再取消它可能存在的闹钟与通知 */
-    public void deleteTask(TodoTask task) {
-        repository.delete(task, new TodoRepository.OnDone<Void>() {
+    public void deleteTask(TaskItem task) {
+        repository.delete(task, new TaskRepository.OnDone<Void>() {
             @Override
             public void onDone(Void ignored) {
                 reminders.cancel(task.getId());
@@ -160,8 +160,8 @@ public class HomeViewModel extends ViewModel {
      * 撤销删除：带着原 id 插回去（Room 的 autoGenerate 在主键非 0 时会直接使用该值），
      * 这样列表位置、闹钟的 requestCode 都和删除前一致。
      */
-    public void restoreTask(TodoTask task) {
-        repository.insert(task, new TodoRepository.OnDone<Long>() {
+    public void restoreTask(TaskItem task) {
+        repository.insert(task, new TaskRepository.OnDone<Long>() {
             @Override
             public void onDone(Long id) {
                 task.setId(id.intValue());
@@ -179,7 +179,7 @@ public class HomeViewModel extends ViewModel {
      * 任务变了之后，闹钟要不要跟着变：
      * 已完成 / 没有提醒时间 / 提醒时间已经过去 → 取消；否则重新排。
      */
-    private void rescheduleReminder(TodoTask task) {
+    private void rescheduleReminder(TaskItem task) {
         boolean shouldCancel = task.isCompleted()
                 || task.getReminderTime() == null
                 || !task.getReminderTime().after(new Date());
@@ -191,7 +191,7 @@ public class HomeViewModel extends ViewModel {
     }
 
     private void publishState() {
-        List<TodoTask> all = new ArrayList<>(pendingTasks.size() + completedTasks.size());
+        List<TaskItem> all = new ArrayList<>(pendingTasks.size() + completedTasks.size());
         all.addAll(pendingTasks);
         all.addAll(completedTasks);
         uiState.setValue(new UiState(all, pendingTasks.size(), completedTasks.size()));

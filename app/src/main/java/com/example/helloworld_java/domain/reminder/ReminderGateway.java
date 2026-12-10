@@ -2,7 +2,7 @@ package com.example.helloworld_java.domain.reminder;
 
 import android.content.Intent;
 
-import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.domain.model.TaskItem;
 
 /**
  * 提醒能力的抽象接口。
@@ -25,7 +25,7 @@ import com.example.helloworld_java.data.local.entity.TodoTask;
 public interface ReminderGateway {
 
     /** 为任务排一条提醒（没有提醒时间或时间已过则忽略） */
-    void schedule(TodoTask task);
+    void schedule(TaskItem task);
 
     /** 取消该任务已排的提醒 */
     void cancel(int taskId);

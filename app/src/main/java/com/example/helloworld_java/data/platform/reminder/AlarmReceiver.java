@@ -4,8 +4,8 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-import com.example.helloworld_java.data.local.entity.TodoTask;
-import com.example.helloworld_java.data.repository.TodoRepository;
+import com.example.helloworld_java.data.repository.RoomTaskRepository;
+import com.example.helloworld_java.domain.model.TaskItem;
 import com.example.helloworld_java.data.platform.reminder.NotificationHelper;
 
 public class AlarmReceiver extends BroadcastReceiver {
@@ -19,7 +19,7 @@ public class AlarmReceiver extends BroadcastReceiver {
         new Thread(() -> {
             try {
                 // 任务可能已被完成或删除，此时不再发送提醒
-                TodoTask task = TodoRepository.getInstance(appContext).getTaskByIdBlocking(taskId);
+                TaskItem task = RoomTaskRepository.getInstance(appContext).getTaskByIdBlocking(taskId);
                 if (task != null && !task.isCompleted()) {
                     NotificationHelper.sendNotification(appContext, title, description, taskId);
                 }

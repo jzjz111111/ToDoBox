@@ -18,7 +18,7 @@ import java.util.concurrent.Executors;
 /**
  * 番茄记录的仓库：专注页写记录、查今日次数都走这里。
  *
- * <p>和 {@link TodoRepository} 同构：单例 + 单线程池 + 主线程回调，
+ * <p>和 {@link RoomTaskRepository} 同构：单例 + 单线程池 + 主线程回调，
  * 上层不再关心数据存哪、在哪个线程跑。</p>
  */
 public class PomodoroRepository {

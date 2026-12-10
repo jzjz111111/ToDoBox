@@ -46,10 +46,13 @@ com.example.helloworld_java
 │   └── settings/   设置（语言、主题、权限入口）
 ├── domain/         纯 Java 业务规则与接口，不依赖 Android
 │   ├── TaskRules、PomodoroConfig、PasswordHasher
+│   ├── model/     领域模型（TaskItem）
+│   ├── repository/ 数据端口（TaskRepository）
 │   └── reminder/   ReminderGateway、FocusPhaseGateway（端口）
 └── data/
     ├── local/      Room（database/dao/entity）、prefs、security
-    ├── repository/ 数据访问唯一入口
+    ├── mapper/     Entity ↔ 领域模型的转换（TaskMapper）
+    ├── repository/ 端口实现（RoomTaskRepository 等）
     ├── model/      跨层数据载体（UserProfile）
     └── platform/reminder/  AlarmManager 实现、通知、广播接收器
 ```
@@ -67,7 +70,8 @@ feature(UI) ──> domain <── data
 - `feature` 只依赖 `domain` 与 `di`，不直接碰 DAO、SharedPreferences、AlarmManager。
 - `domain` 不 import 任何 `android.*`，因此可以在 `test/` 里直接跑。
 - `data` 负责实现：Room、偏好设置、文件、系统服务。
-- 跨层传递用 `data/model` 或 `domain` 模型，`entity` 不外泄给 UI。
+- 跨层传递用 `domain.model`（如 `TaskItem`）；Room 实体只在 `data.local` 与 `data.mapper` 内部出现。
+- 实体与领域模型的转换只允许写在 `data.mapper`：只让数据层同时认识两边，依赖方向才不会反过来。
 
 ## 命名约定
 
@@ -100,6 +104,6 @@ feature(UI) ──> domain <── data
 ## 已知待办
 
 - 真机回归：启动、增删改、提醒、番茄钟、主题与语言切换
-- Repository 尚无接口抽象（`ReminderGateway` 已是接口，可作模板）；
-  抽接口前需要先有 `domain` 模型与 Mapper，否则接口会把 Entity 泄漏进 domain
+- `UserProfile`、`PomodoroRecord` 尚未领域模型化（仍在 `data.model` / `entity`）
+- `TaskRepository` 已有接口，但还没有针对它的假实现与 ViewModel 单测
 - 平板两栏布局

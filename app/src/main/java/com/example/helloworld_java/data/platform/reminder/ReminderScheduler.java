@@ -8,8 +8,8 @@ import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
 
-import com.example.helloworld_java.data.local.entity.TodoTask;
-import com.example.helloworld_java.data.repository.TodoRepository;
+import com.example.helloworld_java.data.repository.RoomTaskRepository;
+import com.example.helloworld_java.domain.model.TaskItem;
 
 import java.util.Date;
 import java.util.List;
@@ -57,7 +57,7 @@ public final class ReminderScheduler {
      *
      * <p>没有提醒时间、或提醒时间已经过去，直接不排。</p>
      */
-    public static void schedule(Context context, TodoTask task) {
+    public static void schedule(Context context, TaskItem task) {
         Date reminderTime = task.getReminderTime();
         if (reminderTime == null || !reminderTime.after(new Date())) {
             return;
@@ -123,9 +123,9 @@ public final class ReminderScheduler {
      */
     public static void rescheduleAllBlocking(Context context) {
         final Context appContext = context.getApplicationContext();
-        List<TodoTask> tasks = TodoRepository.getInstance(appContext)
+        List<TaskItem> tasks = RoomTaskRepository.getInstance(appContext)
                 .getFutureRemindersBlocking(new Date());
-        for (TodoTask task : tasks) {
+        for (TaskItem task : tasks) {
             schedule(appContext, task);
         }
     }
@@ -137,7 +137,7 @@ public final class ReminderScheduler {
      * 同一个任务更新提醒时间，因为 Intent 和 requestCode 都相同，会被
      * FLAG_UPDATE_CURRENT 覆盖成新的时间。</p>
      */
-    private static PendingIntent buildPendingIntent(Context context, TodoTask task,
+    private static PendingIntent buildPendingIntent(Context context, TaskItem task,
                                                     String title, String description, int flags) {
         return buildPendingIntent(context, task.getId(), title, description, flags);
     }

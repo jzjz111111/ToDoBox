@@ -21,7 +21,7 @@ import android.app.TimePickerDialog;
 
 
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.domain.model.TaskItem;
 import com.example.helloworld_java.domain.TaskRules;
 
 import java.text.SimpleDateFormat;
@@ -33,7 +33,7 @@ import java.util.Objects;
  *
  * <p>两个生命周期问题在这里被解决掉：</p>
  * <ol>
- *   <li><b>要编辑的任务怎么传进来</b>：用 {@link #newInstance(TodoTask)} 把任务放进
+ *   <li><b>要编辑的任务怎么传进来</b>：用 {@link #newInstance(TaskItem)} 把任务放进
  *       Fragment 的 arguments（Bundle）。转屏后 Fragment 由系统重建，
  *       arguments 会自动还原；以前用 {@code setTaskToEdit()} 直接赋字段，
  *       重建后字段是 null，编辑框就变回“添加任务”了。</li>
@@ -50,7 +50,7 @@ public class TaskEditorDialog extends DialogFragment {
 
     /** 结果回传的“频道名”，发送方和接收方必须一致 */
     public static final String REQUEST_KEY = "task_editor_result";
-    /** 结果 Bundle 里存放 {@link TodoTask} 的键 */
+    /** 结果 Bundle 里存放 {@link TaskItem} 的键 */
     public static final String RESULT_TASK = "result_task";
 
     private static final String ARG_TASK = "arg_task";
@@ -61,7 +61,7 @@ public class TaskEditorDialog extends DialogFragment {
 
     private EditText etTitle, etDescription;
     private Spinner spinnerPriority, spinnerCategory;
-    private TodoTask taskToEdit;
+    private TaskItem taskToEdit;
     private Button btnSetReminder;
     private Button btnSetDueDate;
     private Date dueDate;
@@ -74,10 +74,10 @@ public class TaskEditorDialog extends DialogFragment {
     /**
      * 唯一的创建入口：把要编辑的任务放进 arguments。
      *
-     * @param task 传 null 表示“新建任务”；编辑时请传副本（{@link TodoTask#copy()}），
+     * @param task 传 null 表示“新建任务”；编辑时请传副本（{@link TaskItem#copy()}），
      *             避免直接修改列表里正在被 DiffUtil 比较的对象
      */
-    public static TaskEditorDialog newInstance(@Nullable TodoTask task) {
+    public static TaskEditorDialog newInstance(@Nullable TaskItem task) {
         TaskEditorDialog dialog = new TaskEditorDialog();
         Bundle args = new Bundle();
         if (task != null) {
@@ -93,7 +93,7 @@ public class TaskEditorDialog extends DialogFragment {
         Bundle args = getArguments();
         if (args != null) {
             // 系统重建时 arguments 还在，taskToEdit 就能原样恢复
-            taskToEdit = (TodoTask) args.getSerializable(ARG_TASK);
+            taskToEdit = (TaskItem) args.getSerializable(ARG_TASK);
         }
     }
 
@@ -225,7 +225,7 @@ public class TaskEditorDialog extends DialogFragment {
         // 这里不再判断“精确闹钟权限”：本对话框只负责收集用户输入。
         // 权限不足时的降级与提示交给 HomeViewModel / HomeFragment 处理，
         // 这样即使用户没有授权，任务本身也能先被保存下来，不会白填一遍。
-        TodoTask task;
+        TaskItem task;
         if (taskToEdit != null) {
             task = taskToEdit;
             task.setTitle(title);
@@ -236,7 +236,7 @@ public class TaskEditorDialog extends DialogFragment {
             task.setReminderTime(reminderTime);
             task.setHasReminder(reminderTime != null);
         } else {
-            task = new TodoTask(title, description, dueDate, priority, category);
+            task = new TaskItem(title, description, dueDate, priority, category);
             task.setReminderTime(reminderTime);
             task.setHasReminder(reminderTime != null);
         }

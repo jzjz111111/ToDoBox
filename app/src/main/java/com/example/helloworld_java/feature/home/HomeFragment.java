@@ -30,8 +30,8 @@ import com.example.helloworld_java.R;
 import com.example.helloworld_java.di.ViewModelFactory;
 import com.example.helloworld_java.ui.text.UiText;
 import com.example.helloworld_java.feature.home.TaskAdapter;
-import com.example.helloworld_java.data.local.entity.TodoTask;
-import com.example.helloworld_java.data.repository.TodoRepository;
+import com.example.helloworld_java.domain.model.TaskItem;
+import com.example.helloworld_java.data.repository.RoomTaskRepository;
 import com.example.helloworld_java.data.platform.reminder.AndroidReminderGateway;
 import com.example.helloworld_java.data.platform.reminder.ReminderScheduler;
 import com.example.helloworld_java.feature.home.TaskEditorDialog;
@@ -97,7 +97,7 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
         // 组合根：在这里决定 ViewModel 用哪个仓库、哪个提醒实现
         viewModel = new ViewModelProvider(this,
                 ViewModelFactory.of(() -> new HomeViewModel(
-                        TodoRepository.getInstance(requireContext()),
+                        RoomTaskRepository.getInstance(requireContext()),
                         new AndroidReminderGateway(requireContext()))))
                 .get(HomeViewModel.class);
         observeViewModel();
@@ -115,7 +115,7 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
     private void listenTaskEditorResult() {
         getParentFragmentManager().setFragmentResultListener(
                 TaskEditorDialog.REQUEST_KEY, this, (requestKey, result) -> {
-                    TodoTask task = (TodoTask) result.getSerializable(TaskEditorDialog.RESULT_TASK);
+                    TaskItem task = (TaskItem) result.getSerializable(TaskEditorDialog.RESULT_TASK);
                     if (task != null) {
                         viewModel.saveTask(task);
                     }
@@ -161,7 +161,7 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
                                 || position >= todoAdapter.getCurrentList().size()) {
                             return;
                         }
-                        TodoTask task = todoAdapter.getCurrentList().get(position);
+                        TaskItem task = todoAdapter.getCurrentList().get(position);
                         // 删除是异步的，先把被滑走的那一行复位，避免它停在空白状态
                         todoAdapter.notifyItemChanged(position);
                         viewModel.deleteTask(task);
@@ -171,7 +171,7 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
         new ItemTouchHelper(callback).attachToRecyclerView(recyclerTasks);
     }
 
-    private void showUndoBar(TodoTask task) {
+    private void showUndoBar(TaskItem task) {
         Snackbar.make(requireView(),
                         getString(R.string.deleted_prefix, task.getTitle()),
                         Snackbar.LENGTH_LONG)
@@ -224,14 +224,14 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
     /* ---------------- 列表交互 ---------------- */
 
     @Override
-    public void onTaskClick(TodoTask task) {
+    public void onTaskClick(TaskItem task) {
         // 传副本：对话框会改字段，别把列表里正在被 DiffUtil 比较的对象改脏
         TaskEditorDialog.newInstance(task.copy())
                 .show(getParentFragmentManager(), "TaskEditorDialog");
     }
 
     @Override
-    public void onTaskComplete(TodoTask task, boolean isCompleted) {
+    public void onTaskComplete(TaskItem task, boolean isCompleted) {
         viewModel.setCompleted(task, isCompleted);
     }
 

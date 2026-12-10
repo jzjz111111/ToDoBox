@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.domain.model.TaskItem;
 import com.example.helloworld_java.databinding.ItemTaskBinding;
 
 import java.text.SimpleDateFormat;
@@ -26,29 +26,29 @@ import java.util.Locale;
  * <p>绑定用 ViewBinding：{@link ItemTaskBinding} 由 item_task.xml 生成，
  * 字段类型与布局里的标签一致，改错类型编译期就会报错。</p>
  */
-public class TaskAdapter extends ListAdapter<TodoTask, TaskAdapter.TaskViewHolder> {
+public class TaskAdapter extends ListAdapter<TaskItem, TaskAdapter.TaskViewHolder> {
 
     /** 告诉 DiffUtil：什么算“同一个任务”，什么算“内容没变” */
-    private static final DiffUtil.ItemCallback<TodoTask> DIFF_CALLBACK =
-            new DiffUtil.ItemCallback<TodoTask>() {
+    private static final DiffUtil.ItemCallback<TaskItem> DIFF_CALLBACK =
+            new DiffUtil.ItemCallback<TaskItem>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull TodoTask oldItem, @NonNull TodoTask newItem) {
+                public boolean areItemsTheSame(@NonNull TaskItem oldItem, @NonNull TaskItem newItem) {
                     // 同一个 id = 同一个任务（即使位置变了、内容变了）
                     return oldItem.getId() == newItem.getId();
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull TodoTask oldItem, @NonNull TodoTask newItem) {
-                    // 比较规则写在 TodoTask.equals() 里：实体加字段时只需要维护一处，
+                public boolean areContentsTheSame(@NonNull TaskItem oldItem, @NonNull TaskItem newItem) {
+                    // 比较规则写在 TaskItem.equals() 里：实体加字段时只需要维护一处，
                     // 不会再出现“数据变了但界面没变”这种漏字段的 bug
                     return oldItem.equals(newItem);
                 }
             };
 
     public interface OnTaskClickListener {
-        void onTaskClick(TodoTask task);
+        void onTaskClick(TaskItem task);
 
-        void onTaskComplete(TodoTask task, boolean isCompleted);
+        void onTaskComplete(TaskItem task, boolean isCompleted);
     }
 
     private final OnTaskClickListener listener;
@@ -90,7 +90,7 @@ public class TaskAdapter extends ListAdapter<TodoTask, TaskAdapter.TaskViewHolde
             });
         }
 
-        public void bind(TodoTask task) {
+        public void bind(TaskItem task) {
             // 先摘掉监听，避免复用时 setChecked 触发一次假的“完成”回调
             binding.cbCompleted.setOnCheckedChangeListener(null);
             binding.cbCompleted.setChecked(task.isCompleted());

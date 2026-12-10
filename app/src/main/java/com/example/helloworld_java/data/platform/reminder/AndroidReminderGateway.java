@@ -4,7 +4,7 @@ import com.example.helloworld_java.domain.reminder.ReminderGateway;
 import android.content.Context;
 import android.content.Intent;
 
-import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.domain.model.TaskItem;
 
 /**
  * {@link ReminderGateway} 的真实实现：把调用转给 {@link ReminderScheduler}
@@ -21,7 +21,7 @@ public class AndroidReminderGateway implements ReminderGateway {
     }
 
     @Override
-    public void schedule(TodoTask task) {
+    public void schedule(TaskItem task) {
         ReminderScheduler.schedule(appContext, task);
     }
 

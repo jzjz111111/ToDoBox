@@ -6,9 +6,11 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
+import com.example.helloworld_java.common.UiText;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.data.repository.TodoRepository;
 import com.example.helloworld_java.reminder.ReminderGateway;
+import com.example.helloworld_java.R;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -51,7 +53,7 @@ public class HomeViewModel extends ViewModel {
     private final MutableLiveData<Event<Boolean>> exactAlarmPermissionEvent = new MutableLiveData<>();
 
     /** 一次性事件：写操作失败时给用户的提示 */
-    private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
+    private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
 
     private List<TodoTask> pendingTasks = Collections.emptyList();
     private List<TodoTask> completedTasks = Collections.emptyList();
@@ -80,8 +82,8 @@ public class HomeViewModel extends ViewModel {
         return exactAlarmPermissionEvent;
     }
 
-    /** 观察它：写库失败时的提示文本 */
-    public LiveData<Event<String>> getMessage() {
+    /** 观察它：写库失败时的提示 */
+    public LiveData<Event<UiText>> getMessage() {
         return message;
     }
 
@@ -100,7 +102,7 @@ public class HomeViewModel extends ViewModel {
 
                 @Override
                 public void onError(Exception e) {
-                    message.setValue(new Event<>("保存失败，请重试"));
+                    message.setValue(new Event<>(UiText.of(R.string.message_save_failed)));
                 }
             });
         } else {
@@ -112,7 +114,7 @@ public class HomeViewModel extends ViewModel {
 
                 @Override
                 public void onError(Exception e) {
-                    message.setValue(new Event<>("保存失败，请重试"));
+                    message.setValue(new Event<>(UiText.of(R.string.message_save_failed)));
                 }
             });
         }
@@ -149,7 +151,7 @@ public class HomeViewModel extends ViewModel {
 
             @Override
             public void onError(Exception e) {
-                message.setValue(new Event<>("删除失败，请重试"));
+                message.setValue(new Event<>(UiText.of(R.string.message_delete_failed)));
             }
         });
     }
@@ -168,7 +170,7 @@ public class HomeViewModel extends ViewModel {
 
             @Override
             public void onError(Exception e) {
-                message.setValue(new Event<>("撤销失败，请重试"));
+                message.setValue(new Event<>(UiText.of(R.string.message_restore_failed)));
             }
         });
     }

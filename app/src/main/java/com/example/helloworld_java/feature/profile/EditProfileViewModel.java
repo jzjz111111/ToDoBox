@@ -5,6 +5,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
+import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.model.UserProfile;
 import com.example.helloworld_java.data.repository.UserRepository;
 
@@ -16,7 +18,7 @@ public class EditProfileViewModel extends ViewModel {
     private final UserRepository repository;
 
     private final MutableLiveData<UserProfile> initial = new MutableLiveData<>();
-    private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
+    private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> saved = new MutableLiveData<>();
 
     public EditProfileViewModel(UserRepository repository) {
@@ -28,7 +30,7 @@ public class EditProfileViewModel extends ViewModel {
         return initial;
     }
 
-    public LiveData<Event<String>> getMessage() {
+    public LiveData<Event<UiText>> getMessage() {
         return message;
     }
 
@@ -43,16 +45,16 @@ public class EditProfileViewModel extends ViewModel {
                 saved.setValue(new Event<>(true));
                 break;
             case NOT_LOGGED_IN:
-                message.setValue(new Event<>("登录状态已失效，请重新登录"));
+                message.setValue(new Event<>(UiText.of(R.string.message_not_logged_in)));
                 break;
             case INVALID_ACCOUNT:
-                message.setValue(new Event<>("请输入6-12位账号（字母/数字）"));
+                message.setValue(new Event<>(UiText.of(R.string.message_invalid_account)));
                 break;
             case INVALID_EMAIL:
-                message.setValue(new Event<>("请输入有效的邮箱"));
+                message.setValue(new Event<>(UiText.of(R.string.message_invalid_email)));
                 break;
             case USERNAME_TAKEN:
-                message.setValue(new Event<>("该用户名已被注册，请更换"));
+                message.setValue(new Event<>(UiText.of(R.string.message_username_taken)));
                 break;
             default:
                 break;

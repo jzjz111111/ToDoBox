@@ -27,6 +27,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.app.ViewModelFactory;
+import com.example.helloworld_java.common.UiText;
 import com.example.helloworld_java.feature.home.TodoAdapter;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.data.repository.TodoRepository;
@@ -201,9 +202,9 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
         });
 
         viewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
-            String text = event == null ? null : event.getContentIfNotHandled();
+            UiText text = event == null ? null : event.getContentIfNotHandled();
             if (text != null) {
-                Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), text.resolve(requireContext()), Toast.LENGTH_SHORT).show();
             }
         });
     }

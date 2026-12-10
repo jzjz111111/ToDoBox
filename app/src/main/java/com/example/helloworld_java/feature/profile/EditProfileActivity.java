@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.app.ViewModelFactory;
+import com.example.helloworld_java.common.UiText;
 import com.example.helloworld_java.data.repository.UserRepository;
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -59,9 +60,9 @@ public class EditProfileActivity extends AppCompatActivity {
         }
 
         viewModel.getMessage().observe(this, event -> {
-            String text = event == null ? null : event.getContentIfNotHandled();
+            UiText text = event == null ? null : event.getContentIfNotHandled();
             if (text != null) {
-                Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, text.resolve(this), Toast.LENGTH_SHORT).show();
             }
         });
 

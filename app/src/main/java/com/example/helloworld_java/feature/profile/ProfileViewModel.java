@@ -7,6 +7,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
+import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.model.UserProfile;
 import com.example.helloworld_java.data.repository.UserRepository;
 
@@ -21,7 +23,7 @@ public class ProfileViewModel extends ViewModel {
     private final UserRepository repository;
 
     private final MutableLiveData<UserProfile> profile = new MutableLiveData<>();
-    private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
+    private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> loggedOut = new MutableLiveData<>();
 
     public ProfileViewModel(UserRepository repository) {
@@ -33,7 +35,7 @@ public class ProfileViewModel extends ViewModel {
         return profile;
     }
 
-    public LiveData<Event<String>> getMessage() {
+    public LiveData<Event<UiText>> getMessage() {
         return message;
     }
 
@@ -52,7 +54,7 @@ public class ProfileViewModel extends ViewModel {
         }
         repository.saveAvatar(uri, savedPath -> {
             if (savedPath == null) {
-                message.setValue(new Event<>("保存头像失败"));
+                message.setValue(new Event<>(UiText.of(R.string.message_avatar_save_failed)));
             } else {
                 refresh();
             }

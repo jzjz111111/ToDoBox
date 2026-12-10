@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.app.ViewModelFactory;
+import com.example.helloworld_java.common.UiText;
 import com.example.helloworld_java.data.repository.TomatoRepository;
 import com.example.helloworld_java.ui.widget.CircleProgressView;
 import com.example.helloworld_java.feature.focus.FocusViewModel;
@@ -100,9 +101,9 @@ public class FocusFragment extends Fragment {
                 count -> tvTodayCount.setText(String.valueOf(count == null ? 0 : count)));
 
         viewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
-            String text = event == null ? null : event.getContentIfNotHandled();
+            UiText text = event == null ? null : event.getContentIfNotHandled();
             if (text != null && getContext() != null) {
-                Toast.makeText(getContext(), text, Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), text.resolve(requireContext()), Toast.LENGTH_SHORT).show();
             }
         });
     }

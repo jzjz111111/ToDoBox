@@ -152,6 +152,36 @@
     <string name="unknown_error">发生未知错误</string>
     <string name="location_init_failed">定位服务初始化失败：%1$s</string>
 
+    <!-- 业务提示（由 ViewModel 通过 UiText 发出，界面按当前语言解析） -->
+    <string name="message_save_failed">保存失败，请重试</string>
+    <string name="message_delete_failed">删除失败，请重试</string>
+    <string name="message_restore_failed">撤销失败，请重试</string>
+    <string name="message_account_empty">账号或密码不能为空</string>
+    <string name="message_account_not_found">账号不存在，请注册一个吧</string>
+    <string name="message_wrong_password">密码错误</string>
+    <string name="message_invalid_account">请输入6-12位账号（字母/数字）</string>
+    <string name="message_invalid_password">请输入8-16位密码（含字母和数字）</string>
+    <string name="message_password_mismatch">两次输入的密码不一致</string>
+    <string name="message_account_exists">该用户名已被注册</string>
+    <string name="message_not_logged_in">登录状态已失效，请重新登录</string>
+    <string name="message_wrong_old_password">原密码输入错误</string>
+    <string name="message_new_password_rule">新密码需为8-16位，且包含字母和数字</string>
+    <string name="message_confirm_mismatch">两次输入的新密码不一致</string>
+    <string name="message_input_old_password">请输入原密码</string>
+    <string name="message_invalid_email">请输入有效的邮箱</string>
+    <string name="message_username_taken">该用户名已被注册，请更换</string>
+    <string name="message_avatar_save_failed">保存头像失败</string>
+    <string name="message_title_empty">请输入任务标题</string>
+    <string name="message_reminder_in_past">提醒时间不能早于当前时间</string>
+    <string name="message_focus_interrupted">专注%1$d分钟</string>
+    <string name="message_focus_started">专注开始</string>
+    <string name="message_focus_too_short">时间太短</string>
+    <string name="message_tomato_done">完成一个番茄钟！</string>
+    <string name="message_record_save_failed">记录保存失败，请重试</string>
+    <string name="message_focus_record_failed">专注记录保存失败</string>
+    <string name="duration_minutes">%1$d分钟</string>
+    <string name="duration_hours_minutes">%1$d小时%2$d分钟</string>
+
     <string-array name="priority_levels">
         <item>低优先级</item>
         <item>中优先级</item>

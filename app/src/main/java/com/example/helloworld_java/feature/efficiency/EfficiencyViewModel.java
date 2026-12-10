@@ -9,6 +9,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
+import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.local.dao.TomatoRecordDao;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
 import com.example.helloworld_java.data.repository.TomatoRepository;
@@ -54,7 +56,7 @@ public class EfficiencyViewModel extends ViewModel {
 
     private final MutableLiveData<Integer> elapsedSeconds = new MutableLiveData<>(0);
     private final MutableLiveData<Boolean> running = new MutableLiveData<>(false);
-    private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
+    private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
 
     private final Handler handler = new Handler(Looper.getMainLooper());
 
@@ -92,7 +94,7 @@ public class EfficiencyViewModel extends ViewModel {
         return running;
     }
 
-    public LiveData<Event<String>> getMessage() {
+    public LiveData<Event<UiText>> getMessage() {
         return message;
     }
 
@@ -113,7 +115,7 @@ public class EfficiencyViewModel extends ViewModel {
         sessionStartWall = System.currentTimeMillis();
         publishSeconds(0);
         running.setValue(true);
-        message.setValue(new Event<>("专注开始"));
+        message.setValue(new Event<>(UiText.of(R.string.message_focus_started)));
         handler.post(ticker);
     }
 
@@ -128,9 +130,9 @@ public class EfficiencyViewModel extends ViewModel {
         int minutes = seconds / 60;
         if (seconds >= MIN_SAVE_SECONDS) {
             saveRecord(seconds, false);
-            message.setValue(new Event<>("专注" + minutes + "分钟"));
+            message.setValue(new Event<>(UiText.of(R.string.message_focus_interrupted, minutes)));
         } else {
-            message.setValue(new Event<>("时间太短"));
+            message.setValue(new Event<>(UiText.of(R.string.message_focus_too_short)));
         }
 
         publishSeconds(0);
@@ -142,7 +144,7 @@ public class EfficiencyViewModel extends ViewModel {
         running.setValue(false);
 
         saveRecord(TOMATO_SECONDS, true);
-        message.setValue(new Event<>("完成一个番茄钟！"));
+        message.setValue(new Event<>(UiText.of(R.string.message_tomato_done)));
 
         publishSeconds(0);
         sessionStartWall = 0L;
@@ -189,7 +191,7 @@ public class EfficiencyViewModel extends ViewModel {
 
             @Override
             public void onError(Exception e) {
-                message.setValue(new Event<>("记录保存失败，请重试"));
+                message.setValue(new Event<>(UiText.of(R.string.message_record_save_failed)));
             }
         });
     }

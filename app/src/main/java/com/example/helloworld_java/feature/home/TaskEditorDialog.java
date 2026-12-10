@@ -205,10 +205,10 @@ public class TaskEditorDialog extends DialogFragment {
     }
     private void attemptSaveTask() {
         String title = etTitle.getText().toString().trim();
-        // 校验规则在 TaskRules 里，多入口复用；这里只负责显示错误
-        String titleError = TaskRules.validateTitle(title);
-        if (titleError != null) {
-            etTitle.setError(titleError);
+        // 校验规则在 TaskRules 里，多入口复用；它返回资源 ID，这里翻译成文字显示
+        int titleError = TaskRules.validateTitle(title);
+        if (titleError != TaskRules.NO_ERROR) {
+            etTitle.setError(getString(titleError));
             return;
         }
         saveTask();
@@ -277,8 +277,8 @@ public class TaskEditorDialog extends DialogFragment {
                                 calendar.set(Calendar.MINUTE, selectedMinute);
                                 calendar.set(Calendar.SECOND, 0); // 秒设为 0，避免精度问题
                                 reminderTime = calendar.getTime();
-                                String reminderError = TaskRules.validateReminderTime(reminderTime, new Date());
-                                if (reminderError != null) {
+                                int reminderError = TaskRules.validateReminderTime(reminderTime, new Date());
+                                if (reminderError != TaskRules.NO_ERROR) {
                                     Toast.makeText(requireContext(), reminderError, Toast.LENGTH_SHORT).show();
                                     reminderTime = null;
                                     updateButtonTexts();

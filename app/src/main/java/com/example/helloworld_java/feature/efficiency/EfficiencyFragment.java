@@ -15,6 +15,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.app.ViewModelFactory;
 import com.example.helloworld_java.common.Event;
+import com.example.helloworld_java.common.UiText;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
 import com.example.helloworld_java.data.repository.TomatoRepository;
 import com.example.helloworld_java.ui.format.TimeFormatter;
@@ -81,13 +82,13 @@ public class EfficiencyFragment extends Fragment {
             if (count != null) tvTodayTomatoCount.setText(String.valueOf(count));
         });
         viewModel.getTodayDuration().observe(getViewLifecycleOwner(), duration -> {
-            if (duration != null) tvTodayDuration.setText(TimeFormatter.duration(duration));
+            if (duration != null) tvTodayDuration.setText(TimeFormatter.duration(requireContext(), duration));
         });
         viewModel.getTotalCompletedCount().observe(getViewLifecycleOwner(), count -> {
             if (count != null) tvTotalTomatoCount.setText(String.valueOf(count));
         });
         viewModel.getTotalDuration().observe(getViewLifecycleOwner(), duration -> {
-            if (duration != null) tvTotalDuration.setText(TimeFormatter.duration(duration));
+            if (duration != null) tvTotalDuration.setText(TimeFormatter.duration(requireContext(), duration));
         });
         viewModel.getStreakDays().observe(getViewLifecycleOwner(), days -> {
             if (days != null) {
@@ -102,9 +103,9 @@ public class EfficiencyFragment extends Fragment {
         });
         viewModel.getAverageDailyDuration().observe(getViewLifecycleOwner(), averageDuration -> {
             if (averageDuration != null) {
-                tvAverageDailyDuration.setText(TimeFormatter.duration(averageDuration));
+                tvAverageDailyDuration.setText(TimeFormatter.duration(requireContext(), averageDuration));
             } else {
-                tvAverageDailyDuration.setText(TimeFormatter.duration(0L));
+                tvAverageDailyDuration.setText(TimeFormatter.duration(requireContext(), 0L));
             }
         });
 
@@ -114,9 +115,9 @@ public class EfficiencyFragment extends Fragment {
 
         // 一次性提示消息
         viewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
-            String text = event == null ? null : event.getContentIfNotHandled();
+            UiText text = event == null ? null : event.getContentIfNotHandled();
             if (text != null && getContext() != null) {
-                Toast.makeText(getContext(), text, Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), text.resolve(requireContext()), Toast.LENGTH_SHORT).show();
             }
         });
     }

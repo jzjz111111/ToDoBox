@@ -5,6 +5,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
+import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.repository.UserRepository;
 
 /**
@@ -17,14 +19,14 @@ public class RegisterViewModel extends ViewModel {
 
     private final UserRepository repository;
 
-    private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
+    private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> registerSuccess = new MutableLiveData<>();
 
     public RegisterViewModel(UserRepository repository) {
         this.repository = repository;
     }
 
-    public LiveData<Event<String>> getMessage() {
+    public LiveData<Event<UiText>> getMessage() {
         return message;
     }
 
@@ -39,16 +41,16 @@ public class RegisterViewModel extends ViewModel {
                 registerSuccess.setValue(new Event<>(true));
                 break;
             case INVALID_ACCOUNT:
-                message.setValue(new Event<>("请输入6-12位账号（字母/数字）"));
+                message.setValue(new Event<>(UiText.of(R.string.message_invalid_account)));
                 break;
             case INVALID_PASSWORD:
-                message.setValue(new Event<>("请输入8-16位密码（含字母和数字）"));
+                message.setValue(new Event<>(UiText.of(R.string.message_invalid_password)));
                 break;
             case PASSWORD_MISMATCH:
-                message.setValue(new Event<>("两次输入的密码不一致"));
+                message.setValue(new Event<>(UiText.of(R.string.message_password_mismatch)));
                 break;
             case ACCOUNT_EXISTS:
-                message.setValue(new Event<>("该用户名已被注册"));
+                message.setValue(new Event<>(UiText.of(R.string.message_account_exists)));
                 break;
             default:
                 break;

@@ -26,6 +26,7 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.app.ViewModelFactory;
 import com.example.helloworld_java.auth.LoginActivity;
+import com.example.helloworld_java.common.UiText;
 import com.example.helloworld_java.data.model.UserProfile;
 import com.example.helloworld_java.data.repository.UserRepository;
 import com.example.helloworld_java.feature.settings.SettingsActivity;
@@ -128,9 +129,9 @@ public class ProfileFragment extends Fragment {
         viewModel.getProfile().observe(getViewLifecycleOwner(), this::renderProfile);
 
         viewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
-            String text = event == null ? null : event.getContentIfNotHandled();
+            UiText text = event == null ? null : event.getContentIfNotHandled();
             if (text != null && getContext() != null) {
-                Toast.makeText(getContext(), text, Toast.LENGTH_SHORT).show();
+                Toast.makeText(getContext(), text.resolve(requireContext()), Toast.LENGTH_SHORT).show();
             }
         });
 

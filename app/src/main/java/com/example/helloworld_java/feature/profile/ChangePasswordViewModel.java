@@ -5,6 +5,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
+import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.repository.UserRepository;
 
 /**
@@ -14,14 +16,14 @@ public class ChangePasswordViewModel extends ViewModel {
 
     private final UserRepository repository;
 
-    private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
+    private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> changed = new MutableLiveData<>();
 
     public ChangePasswordViewModel(UserRepository repository) {
         this.repository = repository;
     }
 
-    public LiveData<Event<String>> getMessage() {
+    public LiveData<Event<UiText>> getMessage() {
         return message;
     }
 
@@ -31,7 +33,7 @@ public class ChangePasswordViewModel extends ViewModel {
 
     public void changePassword(String oldPassword, String newPassword, String confirmPassword) {
         if (oldPassword == null || oldPassword.isEmpty()) {
-            message.setValue(new Event<>("请输入原密码"));
+            message.setValue(new Event<>(UiText.of(R.string.message_input_old_password)));
             return;
         }
         UserRepository.ChangePasswordResult result =
@@ -41,16 +43,16 @@ public class ChangePasswordViewModel extends ViewModel {
                 changed.setValue(new Event<>(true));
                 break;
             case NOT_LOGGED_IN:
-                message.setValue(new Event<>("登录状态已失效，请重新登录"));
+                message.setValue(new Event<>(UiText.of(R.string.message_not_logged_in)));
                 break;
             case WRONG_OLD_PASSWORD:
-                message.setValue(new Event<>("原密码输入错误"));
+                message.setValue(new Event<>(UiText.of(R.string.message_wrong_old_password)));
                 break;
             case INVALID_NEW_PASSWORD:
-                message.setValue(new Event<>("新密码需为8-16位，且包含字母和数字"));
+                message.setValue(new Event<>(UiText.of(R.string.message_new_password_rule)));
                 break;
             case PASSWORD_MISMATCH:
-                message.setValue(new Event<>("两次输入的新密码不一致"));
+                message.setValue(new Event<>(UiText.of(R.string.message_confirm_mismatch)));
                 break;
             default:
                 break;

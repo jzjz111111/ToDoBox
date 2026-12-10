@@ -10,6 +10,8 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.common.Event;
+import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
 import com.example.helloworld_java.data.repository.TomatoRepository;
 
@@ -40,7 +42,7 @@ public class FocusViewModel extends ViewModel {
     private final MutableLiveData<Boolean> workMode = new MutableLiveData<>(true);
     private final MutableLiveData<Integer> todayCount = new MutableLiveData<>(0);
     private final MutableLiveData<Integer> statusRes = new MutableLiveData<>(R.string.ready_to_start);
-    private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
+    private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final TomatoRepository repository;
@@ -98,7 +100,7 @@ public class FocusViewModel extends ViewModel {
     }
 
     /** 一次性提示：写记录失败等 */
-    public LiveData<Event<String>> getMessage() {
+    public LiveData<Event<UiText>> getMessage() {
         return message;
     }
 
@@ -226,7 +228,7 @@ public class FocusViewModel extends ViewModel {
 
             @Override
             public void onError(Exception e) {
-                message.setValue(new Event<>("专注记录保存失败"));
+                message.setValue(new Event<>(UiText.of(R.string.message_focus_record_failed)));
             }
         });
     }

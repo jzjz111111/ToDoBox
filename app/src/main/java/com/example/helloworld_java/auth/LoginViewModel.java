@@ -5,6 +5,8 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
+import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.repository.UserRepository;
 
 /**
@@ -17,14 +19,14 @@ public class LoginViewModel extends ViewModel {
 
     private final UserRepository repository;
 
-    private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
+    private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> loginSuccess = new MutableLiveData<>();
 
     public LoginViewModel(UserRepository repository) {
         this.repository = repository;
     }
 
-    public LiveData<Event<String>> getMessage() {
+    public LiveData<Event<UiText>> getMessage() {
         return message;
     }
 
@@ -50,7 +52,7 @@ public class LoginViewModel extends ViewModel {
 
     public void login(String account, String password, boolean rememberPassword) {
         if (account == null || account.isEmpty() || password == null || password.isEmpty()) {
-            message.setValue(new Event<>("账号或密码不能为空"));
+            message.setValue(new Event<>(UiText.of(R.string.message_account_empty)));
             return;
         }
 
@@ -61,10 +63,10 @@ public class LoginViewModel extends ViewModel {
                 loginSuccess.setValue(new Event<>(true));
                 break;
             case ACCOUNT_NOT_FOUND:
-                message.setValue(new Event<>("账号不存在，请注册一个吧"));
+                message.setValue(new Event<>(UiText.of(R.string.message_account_not_found)));
                 break;
             case WRONG_PASSWORD:
-                message.setValue(new Event<>("密码错误"));
+                message.setValue(new Event<>(UiText.of(R.string.message_wrong_password)));
                 break;
             default:
                 break;

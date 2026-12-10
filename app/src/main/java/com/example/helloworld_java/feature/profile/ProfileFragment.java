@@ -18,7 +18,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.cardview.widget.CardView;
 import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -47,10 +46,12 @@ public class ProfileFragment extends Fragment {
     private TextView tvEmail;
     private Button btnLogout;
 
-    private CardView cardEditProfile;
-    private CardView cardChangePassword;
-    private CardView cardSettings;
-    private CardView cardLocation;
+    // 这四行在布局里是「可点击的 LinearLayout 行」，不是卡片本身，
+    // 只用到 setOnClickListener，所以声明成 View 即可。
+    private View cardEditProfile;
+    private View cardChangePassword;
+    private View cardSettings;
+    private View cardLocation;
 
     private ImageView ivAvatar;
     private Uri imageUri;

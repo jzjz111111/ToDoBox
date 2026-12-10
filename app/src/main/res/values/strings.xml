@@ -94,6 +94,24 @@
     <string name="focus_status_paused">已暂停</string>
     <string name="search">搜索</string>
     <string name="myLocation">我的位置</string>
+
+    <!-- 应用名 / 设置页 -->
+    <string name="app_name">待办事项</string>
+    <string name="section_reminder">提醒</string>
+    <string name="section_about">关于</string>
+    <string name="settings_exact_alarm">精确提醒</string>
+    <string name="settings_exact_alarm_desc">允许后提醒准点弹出</string>
+    <string name="settings_notification">通知权限</string>
+    <string name="settings_notification_desc">关闭后将收不到任何提醒</string>
+    <string name="settings_version">版本号</string>
+    <string name="settings_app">应用</string>
+    <string name="status_allowed">已允许</string>
+    <string name="status_not_allowed">未允许</string>
+    <string name="status_turn_on">去开启</string>
+    <string name="status_view">查看</string>
+    <string name="exact_alarm_not_needed">当前系统默认精确提醒，无需设置</string>
+    <string name="unknown_version">未知</string>
+
     <string-array name="priority_levels">
         <item>低优先级</item>
         <item>中优先级</item>

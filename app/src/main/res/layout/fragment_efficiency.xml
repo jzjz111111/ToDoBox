@@ -257,17 +257,6 @@
                 </LinearLayout>
             </LinearLayout>
         </androidx.cardview.widget.CardView>
-        <Button
-            android:id="@+id/btn_start_focus"
-            android:layout_width="match_parent"
-            android:layout_height="60dp"
-            android:layout_marginTop="12dp"
-            android:backgroundTint="?attr/colorPrimary"
-            android:text="@string/start_tomato_clock"
-            android:textAllCaps="false"
-            android:textColor="@android:color/white"
-            android:textSize="18sp"
-            android:elevation="4dp" />
         <androidx.cardview.widget.CardView
             android:id="@+id/card_today_details"
             android:layout_width="match_parent"

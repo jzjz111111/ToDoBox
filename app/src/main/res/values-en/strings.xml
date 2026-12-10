@@ -79,7 +79,6 @@
     <string name="today_focus_time">Focus time today</string>
     <string name="today_tomato_clock">Pomodoros today</string>
     <string name="today_stat">📊 Today</string>
-    <string name="start_tomato_clock">🍅 Start a pomodoro</string>
     <string name="focus_pattern">Focus mode</string>
     <string name="work">Work</string>
     <string name="date">2024-01-01</string>
@@ -194,11 +193,6 @@
     <string name="message_avatar_save_failed">Couldn\'t save the avatar</string>
     <string name="message_title_empty">Please enter a title</string>
     <string name="message_reminder_in_past">Reminder time can\'t be in the past</string>
-    <string name="message_focus_interrupted">Focused for %1$d min</string>
-    <string name="message_focus_started">Focus started</string>
-    <string name="message_focus_too_short">Too short</string>
-    <string name="message_tomato_done">Pomodoro complete!</string>
-    <string name="message_record_save_failed">Couldn\'t save the record. Please try again.</string>
     <string name="message_focus_record_failed">Couldn\'t save the focus record</string>
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_hours_minutes">%1$dh %2$dm</string>

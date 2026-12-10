@@ -78,7 +78,6 @@
     <string name="today_focus_time">今日专注时长</string>
     <string name="today_tomato_clock">今日番茄钟</string>
     <string name="today_stat">📊 今日统计</string>
-    <string name="start_tomato_clock">🍅 开始番茄钟</string>
     <string name="focus_pattern">专注模式</string>
     <string name="work">工作</string>
     <string name="date">2024-01-01</string>
@@ -191,11 +190,6 @@
     <string name="message_avatar_save_failed">保存头像失败</string>
     <string name="message_title_empty">请输入任务标题</string>
     <string name="message_reminder_in_past">提醒时间不能早于当前时间</string>
-    <string name="message_focus_interrupted">专注%1$d分钟</string>
-    <string name="message_focus_started">专注开始</string>
-    <string name="message_focus_too_short">时间太短</string>
-    <string name="message_tomato_done">完成一个番茄钟！</string>
-    <string name="message_record_save_failed">记录保存失败，请重试</string>
     <string name="message_focus_record_failed">专注记录保存失败</string>
     <string name="duration_minutes">%1$d分钟</string>
     <string name="duration_hours_minutes">%1$d小时%2$d分钟</string>

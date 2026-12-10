@@ -95,6 +95,13 @@
     <string name="focus_status_long_break_done">完成 4 个番茄，进入长休息</string>
     <string name="focus_status_long_break_over">长休息结束，开始新一轮</string>
     <string name="focus_round_format">第 %1$d / %2$d 轮</string>
+    <string name="focus_channel_name">专注计时</string>
+    <string name="focus_channel_description">番茄钟阶段结束提醒</string>
+    <string name="notification_focus_break_title">该休息了</string>
+    <string name="notification_focus_break_short">完成一个番茄，休息 5 分钟</string>
+    <string name="notification_focus_break_long">完成 4 个番茄，长休息 15 分钟</string>
+    <string name="notification_focus_work_title">休息结束</string>
+    <string name="notification_focus_work_text">开始下一个番茄吧</string>
     <string name="search">搜索</string>
     <string name="myLocation">我的位置</string>
 

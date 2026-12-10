@@ -31,6 +31,7 @@ public class MyApp extends Application {
         ThemeManager.applyNightMode(this);
 
         NotificationHelper.createNotificationChannel(this);
+        NotificationHelper.createFocusChannel(this);
         ReminderScheduler.rescheduleAll(this);
     }
 }

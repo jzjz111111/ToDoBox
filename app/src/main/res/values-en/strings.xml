@@ -96,6 +96,13 @@
     <string name="focus_status_long_break_done">4 pomodoros done — time for a long break</string>
     <string name="focus_status_long_break_over">Long break over — new cycle</string>
     <string name="focus_round_format">Round %1$d of %2$d</string>
+    <string name="focus_channel_name">Focus timer</string>
+    <string name="focus_channel_description">Alerts when a pomodoro phase ends</string>
+    <string name="notification_focus_break_title">Time for a break</string>
+    <string name="notification_focus_break_short">One pomodoro done — take a 5-minute break</string>
+    <string name="notification_focus_break_long">Four pomodoros done — take a 15-minute break</string>
+    <string name="notification_focus_work_title">Break is over</string>
+    <string name="notification_focus_work_text">Time to start your next pomodoro</string>
     <string name="search">Search</string>
     <string name="myLocation">My location</string>
 

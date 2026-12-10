@@ -14,6 +14,7 @@ import com.example.helloworld_java.common.UiText;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
 import com.example.helloworld_java.data.repository.TomatoRepository;
 import com.example.helloworld_java.domain.PomodoroConfig;
+import com.example.helloworld_java.reminder.FocusPhaseGateway;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -53,6 +54,7 @@ public class FocusViewModel extends ViewModel {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final TomatoRepository repository;
+    private final FocusPhaseGateway phaseGateway;
 
     private long totalMillis = PomodoroConfig.workMillis(); // 当前阶段的完整时长
     private long leftMillis = PomodoroConfig.workMillis();  // 当前阶段剩余时长
@@ -76,8 +78,9 @@ public class FocusViewModel extends ViewModel {
         }
     };
 
-    public FocusViewModel(TomatoRepository repository) {
+    public FocusViewModel(TomatoRepository repository, FocusPhaseGateway phaseGateway) {
         this.repository = repository;
+        this.phaseGateway = phaseGateway;
         refreshTodayCount();
     }
 
@@ -142,6 +145,9 @@ public class FocusViewModel extends ViewModel {
         endAtElapsed = SystemClock.elapsedRealtime() + leftMillis;
         running.setValue(true);
         statusRes.setValue(statusOfCurrentPhase());
+        // 同时排一个系统闹钟：应用被切到后台、进程被冻结时 Handler 会停，
+        // 但闹钟到点仍会拉起进程发通知 —— 这才是“离开页面也能知道”的保证。
+        schedulePhaseEndAlarm();
         handler.removeCallbacks(ticker);
         handler.post(ticker);
     }
@@ -155,6 +161,8 @@ public class FocusViewModel extends ViewModel {
         running.setValue(false);
         publish(Math.max(left, 0L));
         statusRes.setValue(R.string.focus_status_paused);
+        // 暂停：撤掉还没触发的阶段提醒，否则它会按原定时间误报
+        phaseGateway.cancelPhaseEnd();
         // 暂停不写库：按产品决策（方案 B），暂停只是“停表”，只有主动重置才算中断。
         // 否则用户回一条消息就产生一条 interrupted 记录，统计会失真。
         // 开始时刻 sessionStartWall 保留，恢复时继续累计。
@@ -163,6 +171,7 @@ public class FocusViewModel extends ViewModel {
     public void reset() {
         boolean started = sessionStartWall != 0L || leftMillis < totalMillis;
         handler.removeCallbacks(ticker);
+        phaseGateway.cancelPhaseEnd();
         if (started) {
             saveInterruptedRecord();
         }
@@ -195,6 +204,14 @@ public class FocusViewModel extends ViewModel {
                 : R.string.focus_status_break;
     }
 
+    /** 按当前阶段的剩余时长，排一个“阶段结束”的系统闹钟 */
+    private void schedulePhaseEndAlarm() {
+        boolean work = Boolean.TRUE.equals(workMode.getValue());
+        boolean longBreakPhase = Boolean.TRUE.equals(longBreak.getValue());
+        phaseGateway.schedulePhaseEnd(
+                System.currentTimeMillis() + leftMillis, work, longBreakPhase);
+    }
+
     private void publish(long left) {
         leftMillis = left;
         timeLeft.setValue(left);
@@ -205,6 +222,7 @@ public class FocusViewModel extends ViewModel {
     /** 一个阶段走完（工作结束或休息结束） */
     private void finishSession() {
         handler.removeCallbacks(ticker);
+        phaseGateway.cancelPhaseEnd();
         running.setValue(false);
 
         if (Boolean.TRUE.equals(workMode.getValue())) {

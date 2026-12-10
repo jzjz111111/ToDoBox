@@ -88,6 +88,12 @@
             android:enabled="true"
             android:exported="false" />
 
+        <!-- 番茄钟阶段结束提醒：由 AlarmManager 的 PendingIntent 触发，不接收外部广播 -->
+        <receiver
+            android:name=".reminder.FocusPhaseReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
         <receiver
             android:name=".reminder.BootReceiver"
             android:enabled="true"

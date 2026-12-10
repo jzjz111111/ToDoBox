@@ -18,6 +18,7 @@ import com.example.helloworld_java.app.ViewModelFactory;
 import com.example.helloworld_java.common.UiText;
 import com.example.helloworld_java.data.repository.TomatoRepository;
 import com.example.helloworld_java.domain.PomodoroConfig;
+import com.example.helloworld_java.reminder.AndroidFocusPhaseGateway;
 import com.example.helloworld_java.ui.widget.CircleProgressView;
 
 import java.util.Locale;
@@ -55,7 +56,8 @@ public class FocusFragment extends Fragment {
         // 但 ViewModel 还在，计时继续走。
         viewModel = new ViewModelProvider(requireActivity(),
                 ViewModelFactory.of(() -> new FocusViewModel(
-                        TomatoRepository.getInstance(requireContext()))))
+                        TomatoRepository.getInstance(requireContext()),
+                        new AndroidFocusPhaseGateway(requireContext()))))
                 .get(FocusViewModel.class);
         return view;
     }

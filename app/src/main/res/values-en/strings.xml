@@ -92,6 +92,10 @@
     <string name="focus_status_break_done">Break is over!</string>
     <string name="focus_status_ready_new">Ready for the next pomodoro</string>
     <string name="focus_status_paused">Paused</string>
+    <string name="focus_status_long_break">On a long break…</string>
+    <string name="focus_status_long_break_done">4 pomodoros done — time for a long break</string>
+    <string name="focus_status_long_break_over">Long break over — new cycle</string>
+    <string name="focus_round_format">Round %1$d of %2$d</string>
     <string name="search">Search</string>
     <string name="myLocation">My location</string>
 

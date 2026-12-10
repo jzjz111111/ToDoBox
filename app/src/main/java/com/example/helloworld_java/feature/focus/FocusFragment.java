@@ -17,8 +17,8 @@ import com.example.helloworld_java.R;
 import com.example.helloworld_java.app.ViewModelFactory;
 import com.example.helloworld_java.common.UiText;
 import com.example.helloworld_java.data.repository.TomatoRepository;
+import com.example.helloworld_java.domain.PomodoroConfig;
 import com.example.helloworld_java.ui.widget.CircleProgressView;
-import com.example.helloworld_java.feature.focus.FocusViewModel;
 
 import java.util.Locale;
 
@@ -36,6 +36,7 @@ public class FocusFragment extends Fragment {
 
     private TextView tvStatus;
     private TextView tvTodayCount;
+    private TextView tvRound;
     private Button btnStart;
     private Button btnPause;
     private Button btnReset;
@@ -75,6 +76,7 @@ public class FocusFragment extends Fragment {
     private void initViews(View view) {
         tvStatus = view.findViewById(R.id.tv_status);
         tvTodayCount = view.findViewById(R.id.tv_today_count);
+        tvRound = view.findViewById(R.id.tv_round);
         btnStart = view.findViewById(R.id.btn_start);
         btnPause = view.findViewById(R.id.btn_pause);
         btnReset = view.findViewById(R.id.btn_reset);
@@ -99,6 +101,9 @@ public class FocusFragment extends Fragment {
                 resId -> tvStatus.setText(resId == null ? R.string.ready_to_start : resId));
         viewModel.getTodayCount().observe(getViewLifecycleOwner(),
                 count -> tvTodayCount.setText(String.valueOf(count == null ? 0 : count)));
+        viewModel.getCurrentRound().observe(getViewLifecycleOwner(),
+                round -> tvRound.setText(getString(R.string.focus_round_format,
+                        round == null ? 1 : round, PomodoroConfig.ROUNDS_PER_CYCLE)));
 
         viewModel.getMessage().observe(getViewLifecycleOwner(), event -> {
             UiText text = event == null ? null : event.getContentIfNotHandled();

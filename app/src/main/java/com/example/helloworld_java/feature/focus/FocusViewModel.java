@@ -13,32 +13,40 @@ import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.common.UiText;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
 import com.example.helloworld_java.data.repository.TomatoRepository;
+import com.example.helloworld_java.domain.PomodoroConfig;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
 /**
- * 专注模式的状态持有者。
+ * 专注模式的状态持有者：实现标准番茄钟的三段式循环。
  *
- * <p>计时器、剩余时间、工作/休息阶段、今日番茄数全部放在这里，
+ * <p>阶段流转（对应 {@link PomodoroConfig}）：</p>
+ * <pre>
+ *   工作 25 分钟 ──完成──▶ 短休息 5 分钟 ──结束──▶ 工作 25 分钟 ──…
+ *        │                                            （累计 4 个番茄后）
+ *        └──────────────▶ 长休息 15 分钟 ──结束──▶ 新一轮（计数归零）
+ * </pre>
+ *
+ * <p>计时器、剩余时间、阶段、轮次、今日番茄数全部放在这里，
  * Fragment 只负责“看”和“转发点击”。这样 Fragment 因为转屏、切换底部导航
  * 而销毁重建时，计时不会中断，进度也不会归零。</p>
  *
- * <p>使用 SystemClock.elapsedRealtime() 作为基准计算剩余时间，即使某几次
- * 回调被系统延迟，下一次 tick 也会自动纠正，不会越走越慢。</p>
+ * <p>使用 {@link SystemClock#elapsedRealtime()} 作为基准计算剩余时间，
+ * 即使某几次回调被系统延迟，下一次 tick 也会自动纠正，不会越走越慢。</p>
  */
 public class FocusViewModel extends ViewModel {
 
-    public static final long WORK_TIME = 25 * 60 * 1000L;   // 25 分钟工作
-    public static final long BREAK_TIME = 5 * 60 * 1000L;   // 5 分钟休息
-
     private static final long TICK_INTERVAL = 200L;         // 刷新间隔
 
-    private final MutableLiveData<Long> timeLeft = new MutableLiveData<>(WORK_TIME);
+    private final MutableLiveData<Long> timeLeft =
+            new MutableLiveData<>(PomodoroConfig.workMillis());
     private final MutableLiveData<Integer> progress = new MutableLiveData<>(0);
     private final MutableLiveData<Boolean> running = new MutableLiveData<>(false);
     private final MutableLiveData<Boolean> workMode = new MutableLiveData<>(true);
+    private final MutableLiveData<Boolean> longBreak = new MutableLiveData<>(false);
+    private final MutableLiveData<Integer> currentRound = new MutableLiveData<>(1);
     private final MutableLiveData<Integer> todayCount = new MutableLiveData<>(0);
     private final MutableLiveData<Integer> statusRes = new MutableLiveData<>(R.string.ready_to_start);
     private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
@@ -46,10 +54,13 @@ public class FocusViewModel extends ViewModel {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final TomatoRepository repository;
 
-    private long totalMillis = WORK_TIME;        // 当前阶段的完整时长
-    private long leftMillis = WORK_TIME;         // 当前阶段剩余时长
-    private long endAtElapsed = 0L;              // 计时结束时刻（elapsedRealtime 基准）
-    private long sessionStartWall = 0L;          // 本轮开始的墙上时间，用于写记录
+    private long totalMillis = PomodoroConfig.workMillis(); // 当前阶段的完整时长
+    private long leftMillis = PomodoroConfig.workMillis();  // 当前阶段剩余时长
+    private long endAtElapsed = 0L;                         // 计时结束时刻（elapsedRealtime 基准）
+    private long sessionStartWall = 0L;                     // 本轮开始的墙上时间，用于写记录
+
+    /** 本轮循环里已经完成的工作番茄数，0～{@link PomodoroConfig#ROUNDS_PER_CYCLE} */
+    private int completedRounds = 0;
 
     private final Runnable ticker = new Runnable() {
         @Override
@@ -89,6 +100,19 @@ public class FocusViewModel extends ViewModel {
         return workMode;
     }
 
+    /** 当前休息是否为长休息（仅 workMode = false 时有意义） */
+    public LiveData<Boolean> getLongBreak() {
+        return longBreak;
+    }
+
+    /**
+     * 当前阶段对应的轮次（1～{@link PomodoroConfig#ROUNDS_PER_CYCLE}）。
+     * 工作阶段 = 正在进行的第几轮；休息阶段 = 刚完成的第几轮。
+     */
+    public LiveData<Integer> getCurrentRound() {
+        return currentRound;
+    }
+
     public LiveData<Integer> getTodayCount() {
         return todayCount;
     }
@@ -117,9 +141,7 @@ public class FocusViewModel extends ViewModel {
         }
         endAtElapsed = SystemClock.elapsedRealtime() + leftMillis;
         running.setValue(true);
-        statusRes.setValue(Boolean.TRUE.equals(workMode.getValue())
-                ? R.string.focus_status_working
-                : R.string.focus_status_break);
+        statusRes.setValue(statusOfCurrentPhase());
         handler.removeCallbacks(ticker);
         handler.post(ticker);
     }
@@ -146,10 +168,13 @@ public class FocusViewModel extends ViewModel {
         }
         running.setValue(false);
         workMode.setValue(true);
-        totalMillis = WORK_TIME;
-        leftMillis = WORK_TIME;
+        longBreak.setValue(false);
+        completedRounds = 0;
+        currentRound.setValue(1);
+        totalMillis = PomodoroConfig.workMillis();
+        leftMillis = totalMillis;
         sessionStartWall = 0L;
-        publish(WORK_TIME);
+        publish(totalMillis);
         statusRes.setValue(R.string.ready_to_start);
     }
 
@@ -160,6 +185,15 @@ public class FocusViewModel extends ViewModel {
     }
 
     /* ---------------- 内部逻辑 ---------------- */
+
+    private int statusOfCurrentPhase() {
+        if (Boolean.TRUE.equals(workMode.getValue())) {
+            return R.string.focus_status_working;
+        }
+        return Boolean.TRUE.equals(longBreak.getValue())
+                ? R.string.focus_status_long_break
+                : R.string.focus_status_break;
+    }
 
     private void publish(long left) {
         leftMillis = left;
@@ -174,26 +208,54 @@ public class FocusViewModel extends ViewModel {
         running.setValue(false);
 
         if (Boolean.TRUE.equals(workMode.getValue())) {
-            saveCompletedRecord();
-            Integer current = todayCount.getValue();
-            todayCount.setValue((current == null ? 0 : current) + 1);
-
-            workMode.setValue(false);
-            totalMillis = BREAK_TIME;
-            leftMillis = BREAK_TIME;
-            statusRes.setValue(R.string.focus_status_break_done);
+            finishWorkPhase();
         } else {
-            workMode.setValue(true);
-            totalMillis = WORK_TIME;
-            leftMillis = WORK_TIME;
-            statusRes.setValue(R.string.focus_status_ready_new);
+            finishBreakPhase();
         }
         sessionStartWall = 0L;
         publish(leftMillis);
     }
 
+    /** 工作阶段结束：记一条完成记录 → 决定是短休息还是长休息 */
+    private void finishWorkPhase() {
+        saveCompletedRecord();
+        Integer current = todayCount.getValue();
+        todayCount.setValue((current == null ? 0 : current) + 1);
+
+        completedRounds++;
+        currentRound.setValue(completedRounds);
+        workMode.setValue(false);
+
+        boolean needLongBreak = completedRounds >= PomodoroConfig.ROUNDS_PER_CYCLE;
+        longBreak.setValue(needLongBreak);
+        totalMillis = needLongBreak
+                ? PomodoroConfig.longBreakMillis()
+                : PomodoroConfig.shortBreakMillis();
+        leftMillis = totalMillis;
+        statusRes.setValue(needLongBreak
+                ? R.string.focus_status_long_break_done
+                : R.string.focus_status_break_done);
+    }
+
+    /** 休息阶段结束：长休息后计数归零、开始新一轮；短休息则继续下一轮 */
+    private void finishBreakPhase() {
+        boolean wasLongBreak = Boolean.TRUE.equals(longBreak.getValue());
+        if (wasLongBreak) {
+            completedRounds = 0;
+        }
+        longBreak.setValue(false);
+        workMode.setValue(true);
+        currentRound.setValue(completedRounds + 1);
+
+        totalMillis = PomodoroConfig.workMillis();
+        leftMillis = totalMillis;
+        statusRes.setValue(wasLongBreak
+                ? R.string.focus_status_long_break_over
+                : R.string.focus_status_ready_new);
+    }
+
     private void saveCompletedRecord() {
-        insertRecord(sessionStartWall, WORK_TIME, TomatoRecord.STATUS_COMPLETED);
+        insertRecord(sessionStartWall, PomodoroConfig.workMillis(), TomatoRecord.STATUS_COMPLETED);
     }
 
     private void saveInterruptedRecord() {

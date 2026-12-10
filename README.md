@@ -100,6 +100,6 @@ feature(UI) ──> domain <── data
 ## 已知待办
 
 - 真机回归：启动、增删改、提醒、番茄钟、主题与语言切换
-- `SettingsActivity` 仍直接读偏好设置（缺 ViewModel）
-- Repository 尚无接口抽象（`ReminderGateway` 已是接口，可作模板）
+- Repository 尚无接口抽象（`ReminderGateway` 已是接口，可作模板）；
+  抽接口前需要先有 `domain` 模型与 Mapper，否则接口会把 Entity 泄漏进 domain
 - 平板两栏布局

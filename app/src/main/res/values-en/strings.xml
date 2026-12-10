@@ -109,7 +109,7 @@
     <string name="notification_focus_work_title">Break is over</string>
     <string name="notification_focus_work_text">Time to start your next pomodoro</string>
     <string name="search">Search</string>
-    <string name="myLocation">My location</string>
+    <string name="my_location">My location</string>
 
     <!-- App name / settings -->
     <string name="app_name">ToDoBox</string>
@@ -213,13 +213,13 @@
     <string name="duration_minutes">%1$d min</string>
     <string name="duration_hours_minutes">%1$dh %2$dm</string>
 
-    <string-array name="priority_levels">
+    <string-array name="priority_options">
         <item>Low</item>
         <item>Medium</item>
         <item>High</item>
     </string-array>
 
-    <string-array name="task_categories">
+    <string-array name="category_options">
         <item>Work</item>
         <item>Study</item>
         <item>Life</item>

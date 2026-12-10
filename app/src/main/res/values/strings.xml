@@ -108,7 +108,7 @@
     <string name="notification_focus_work_title">休息结束</string>
     <string name="notification_focus_work_text">开始下一个番茄吧</string>
     <string name="search">搜索</string>
-    <string name="myLocation">我的位置</string>
+    <string name="my_location">我的位置</string>
 
     <!-- 应用名 / 设置页 -->
     <string name="app_name">待办事项</string>
@@ -210,13 +210,13 @@
     <string name="duration_minutes">%1$d分钟</string>
     <string name="duration_hours_minutes">%1$d小时%2$d分钟</string>
 
-    <string-array name="priority_levels">
+    <string-array name="priority_options">
         <item>低优先级</item>
         <item>中优先级</item>
         <item>高优先级</item>
     </string-array>
 
-    <string-array name="task_categories">
+    <string-array name="category_options">
         <item>工作</item>
         <item>学习</item>
         <item>生活</item>

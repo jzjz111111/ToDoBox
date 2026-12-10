@@ -13,7 +13,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
-        android:name=".MyApp"
+        android:name=".app.ToDoBoxApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -50,15 +50,15 @@
                 android:resource="@xml/file_paths" />
         </provider>
         <activity
-            android:name=".auth.LoginActivity"
+            android:name=".feature.auth.LoginActivity"
             android:exported="true">
         </activity>
         <activity
-            android:name=".auth.RegisterActivity"
+            android:name=".feature.auth.RegisterActivity"
             android:exported="true">
         </activity>
         <activity
-            android:name=".auth.SplashActivity"
+            android:name=".app.SplashActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -78,24 +78,24 @@
            android:name=".feature.settings.SettingsActivity"
            android:exported="false"/>
         <activity
-            android:name=".web.WebViewActivity"
+            android:name=".feature.web.WebViewActivity"
             android:exported="false"/>
         <activity
-            android:name=".map.LocationActivity"
+            android:name=".feature.location.LocationActivity"
             android:exported="false"/>
         <receiver
-            android:name=".reminder.AlarmReceiver"
+            android:name=".data.platform.reminder.AlarmReceiver"
             android:enabled="true"
             android:exported="false" />
 
         <!-- 番茄钟阶段结束提醒：由 AlarmManager 的 PendingIntent 触发，不接收外部广播 -->
         <receiver
-            android:name=".reminder.FocusPhaseReceiver"
+            android:name=".data.platform.reminder.FocusPhaseReceiver"
             android:enabled="true"
             android:exported="false" />
 
         <receiver
-            android:name=".reminder.BootReceiver"
+            android:name=".data.platform.reminder.BootReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
@@ -105,7 +105,7 @@
         </receiver>
 
         <receiver
-            android:name=".reminder.PackageReplacedReceiver"
+            android:name=".data.platform.reminder.PackageReplacedReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>

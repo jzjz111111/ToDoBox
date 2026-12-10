@@ -6,10 +6,10 @@ import androidx.room.TypeConverters;
 import android.content.Context;
 
 import com.example.helloworld_java.data.local.entity.TodoTask;
-import com.example.helloworld_java.data.local.entity.TomatoRecord;
-import com.example.helloworld_java.data.converter.Converters;
+import com.example.helloworld_java.data.local.entity.PomodoroRecord;
+import com.example.helloworld_java.data.converter.RoomConverters;
 import com.example.helloworld_java.data.local.dao.TodoTaskDao;
-import com.example.helloworld_java.data.local.dao.TomatoRecordDao;
+import com.example.helloworld_java.data.local.dao.PomodoroRecordDao;
 
 /**
  * 应用的 Room 数据库。
@@ -28,11 +28,11 @@ import com.example.helloworld_java.data.local.dao.TomatoRecordDao;
  * {@code IllegalStateException: A migration from 5 to 6 was required but not found}——
  * 这是“立刻报错”，比悄悄清库安全得多。</p>
  */
-@Database(entities = {TodoTask.class, TomatoRecord.class}, version = 5, exportSchema = false)
-@TypeConverters({Converters.class})
+@Database(entities = {TodoTask.class, PomodoroRecord.class}, version = 5, exportSchema = false)
+@TypeConverters({RoomConverters.class})
 public abstract class AppDatabase extends RoomDatabase {
     public abstract TodoTaskDao todoTaskDao();
-    public abstract TomatoRecordDao tomatoRecordDao();
+    public abstract PomodoroRecordDao pomodoroRecordDao();
 
     private static volatile AppDatabase INSTANCE;
 

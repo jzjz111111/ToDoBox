@@ -11,8 +11,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.app.ViewModelFactory;
-import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.di.ViewModelFactory;
+import com.example.helloworld_java.ui.text.UiText;
 import com.example.helloworld_java.data.repository.UserRepository;
 import com.google.android.material.textfield.TextInputEditText;
 

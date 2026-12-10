@@ -15,9 +15,9 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 
-import com.example.helloworld_java.auth.LoginActivity;
+import com.example.helloworld_java.feature.auth.LoginActivity;
 import com.example.helloworld_java.data.repository.UserRepository;
-import com.example.helloworld_java.feature.efficiency.EfficiencyFragment;
+import com.example.helloworld_java.feature.stats.StatsFragment;
 import com.example.helloworld_java.feature.profile.ProfileFragment;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.feature.focus.FocusFragment;
@@ -39,7 +39,7 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String TAG_HOME = "tab_home";
     private static final String TAG_FOCUS = "tab_focus";
-    private static final String TAG_EFFICIENCY = "tab_efficiency";
+    private static final String TAG_EFFICIENCY = "tab_stats";
     private static final String TAG_PROFILE = "tab_profile";
 
     /** 四个 Tab 的 tag，用于“隐藏其它页”时遍历 */
@@ -58,7 +58,7 @@ public class MainActivity extends AppCompatActivity {
         // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
         ThemeManager.applyTheme(this);
         setContentView(R.layout.activity_main);
-        // 通知渠道已在 MyApp.onCreate 里创建（应用级初始化，不依赖本界面）
+        // 通知渠道已在 ToDoBoxApp.onCreate 里创建（应用级初始化，不依赖本界面）
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 100);
@@ -163,7 +163,7 @@ public class MainActivity extends AppCompatActivity {
             case TAG_FOCUS:
                 return new FocusFragment();
             case TAG_EFFICIENCY:
-                return new EfficiencyFragment();
+                return new StatsFragment();
             case TAG_PROFILE:
                 return new ProfileFragment();
             case TAG_HOME:

@@ -5,11 +5,11 @@ import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.helloworld_java.common.Event;
-import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.core.Event;
+import com.example.helloworld_java.ui.text.UiText;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.data.repository.TodoRepository;
-import com.example.helloworld_java.reminder.ReminderGateway;
+import com.example.helloworld_java.domain.reminder.ReminderGateway;
 import com.example.helloworld_java.R;
 
 import java.util.ArrayList;

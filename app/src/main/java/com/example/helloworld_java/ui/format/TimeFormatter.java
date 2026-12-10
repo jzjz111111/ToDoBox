@@ -9,7 +9,7 @@ import com.example.helloworld_java.R;
  *
  * <p>为什么放在 ui 层：这些方法产出的是“给人看的字符串”（如 {@code 25分钟}、
  * {@code 14:00 - 14:25}）。实体类只该管数据，格式化是显示层的事；
- * 以前它长在 {@code TomatoRecord} 里，等于让数据模型知道了界面长什么样。</p>
+ * 以前它长在 {@code PomodoroRecord} 里，等于让数据模型知道了界面长什么样。</p>
  *
  * <p><b>为什么 duration 需要 Context</b>：单位“分钟/小时”是要翻译的文案，
  * 必须从 {@code strings.xml} 取，才能跟着语言切换一起变。

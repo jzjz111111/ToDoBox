@@ -13,7 +13,7 @@
         android:paddingTop="@dimen/space_4"
         android:paddingEnd="@dimen/space_4"
         android:paddingBottom="@dimen/space_2"
-        android:text="@string/myLocation"
+        android:text="@string/my_location"
         android:textAppearance="@style/TextAppearance.HelloWorldJava.Title"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

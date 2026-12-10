@@ -9,12 +9,12 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.common.Event;
-import com.example.helloworld_java.common.UiText;
-import com.example.helloworld_java.data.local.entity.TomatoRecord;
-import com.example.helloworld_java.data.repository.TomatoRepository;
+import com.example.helloworld_java.core.Event;
+import com.example.helloworld_java.ui.text.UiText;
+import com.example.helloworld_java.data.local.entity.PomodoroRecord;
+import com.example.helloworld_java.data.repository.PomodoroRepository;
 import com.example.helloworld_java.domain.PomodoroConfig;
-import com.example.helloworld_java.reminder.FocusPhaseGateway;
+import com.example.helloworld_java.domain.reminder.FocusPhaseGateway;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -53,7 +53,7 @@ public class FocusViewModel extends ViewModel {
     private final MutableLiveData<Event<UiText>> message = new MutableLiveData<>();
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private final TomatoRepository repository;
+    private final PomodoroRepository repository;
     private final FocusPhaseGateway phaseGateway;
 
     private long totalMillis = PomodoroConfig.workMillis(); // 当前阶段的完整时长
@@ -78,7 +78,7 @@ public class FocusViewModel extends ViewModel {
         }
     };
 
-    public FocusViewModel(TomatoRepository repository, FocusPhaseGateway phaseGateway) {
+    public FocusViewModel(PomodoroRepository repository, FocusPhaseGateway phaseGateway) {
         this.repository = repository;
         this.phaseGateway = phaseGateway;
         refreshTodayCount();
@@ -273,7 +273,7 @@ public class FocusViewModel extends ViewModel {
     }
 
     private void saveCompletedRecord() {
-        insertRecord(sessionStartWall, PomodoroConfig.workMillis(), TomatoRecord.STATUS_COMPLETED);
+        insertRecord(sessionStartWall, PomodoroConfig.workMillis(), PomodoroRecord.STATUS_COMPLETED);
     }
 
     private void saveInterruptedRecord() {
@@ -281,7 +281,7 @@ public class FocusViewModel extends ViewModel {
             return;
         }
         long duration = Math.max(totalMillis - leftMillis, 0L);
-        insertRecord(sessionStartWall, duration, TomatoRecord.STATUS_INTERRUPTED);
+        insertRecord(sessionStartWall, duration, PomodoroRecord.STATUS_INTERRUPTED);
         // 清掉起点，避免“暂停后再重置”重复写两条中断记录
         sessionStartWall = 0L;
     }
@@ -294,14 +294,14 @@ public class FocusViewModel extends ViewModel {
         SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
         Date now = new Date();
 
-        TomatoRecord record = new TomatoRecord();
+        PomodoroRecord record = new PomodoroRecord();
         record.setRecordDate(dateFormat.format(now));
         record.setStartTime(timeFormat.format(new Date(startWall)));
         record.setEndTime(timeFormat.format(now));
         record.setDuration(duration);
         record.setStatus(status);
 
-        repository.insert(record, new TomatoRepository.OnDone<Void>() {
+        repository.insert(record, new PomodoroRepository.OnDone<Void>() {
             @Override
             public void onDone(Void ignored) {
                 // 成功无需处理

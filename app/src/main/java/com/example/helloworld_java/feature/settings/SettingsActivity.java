@@ -15,7 +15,7 @@ import androidx.core.app.NotificationManagerCompat;
 import androidx.core.os.LocaleListCompat;
 
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.reminder.ReminderScheduler;
+import com.example.helloworld_java.data.platform.reminder.ReminderScheduler;
 import com.example.helloworld_java.ui.theme.ThemeManager;
 
 /**

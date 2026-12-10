@@ -99,7 +99,7 @@ public class TodoTask implements Serializable {
      * “内容是否相同”：只比较会影响界面显示的字段。
      *
      * <p>为什么要有这个方法：以前判断“内容变了没有”这件事写在
-     * {@code TodoAdapter} 的 {@code areContentsTheSame} 里，是一长串手写比较。
+     * {@code TaskAdapter} 的 {@code areContentsTheSame} 里，是一长串手写比较。
      * 一旦实体新增字段（比如这次的 {@code hasReminder}），很容易只加字段忘了加比较，
      * 结果就是“数据变了、界面不刷新”。现在比较规则跟着实体走，
      * 加字段时 IDE 和测试都能在同一处发现遗漏。</p>

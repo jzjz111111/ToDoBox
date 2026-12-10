@@ -7,7 +7,7 @@ import android.os.Looper;
 import android.util.Log;
 
 import com.example.helloworld_java.data.local.prefs.UserPreferences;
-import com.example.helloworld_java.data.local.security.PasswordHasher;
+import com.example.helloworld_java.domain.PasswordHasher;
 import com.example.helloworld_java.data.model.UserProfile;
 
 import java.io.File;

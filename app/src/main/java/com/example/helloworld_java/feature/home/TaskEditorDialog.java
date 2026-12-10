@@ -100,7 +100,7 @@ public class TaskEditorDialog extends DialogFragment {
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
-        View view = inflater.inflate(R.layout.dialog_add_task, null);
+        View view = inflater.inflate(R.layout.dialog_task_editor, null);
         initViews(view);
         bindButtonClick();
         setupSpinners();
@@ -156,10 +156,10 @@ public class TaskEditorDialog extends DialogFragment {
     }
     //下拉框
     private void setupSpinners() {
-        ArrayAdapter<CharSequence> priorityAdapter = ArrayAdapter.createFromResource(requireContext(), R.array.priority_levels, android.R.layout.simple_spinner_item);
+        ArrayAdapter<CharSequence> priorityAdapter = ArrayAdapter.createFromResource(requireContext(), R.array.priority_options, android.R.layout.simple_spinner_item);
         priorityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerPriority.setAdapter(priorityAdapter);
-        ArrayAdapter<CharSequence> categoryAdapter = ArrayAdapter.createFromResource(requireContext(), R.array.task_categories, android.R.layout.simple_spinner_item);
+        ArrayAdapter<CharSequence> categoryAdapter = ArrayAdapter.createFromResource(requireContext(), R.array.category_options, android.R.layout.simple_spinner_item);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerCategory.setAdapter(categoryAdapter);
     }

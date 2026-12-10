@@ -5,7 +5,7 @@ import static org.junit.Assert.assertThrows;
 
 import androidx.lifecycle.ViewModel;
 
-import com.example.helloworld_java.app.ViewModelFactory;
+import com.example.helloworld_java.di.ViewModelFactory;
 
 import org.junit.Test;
 

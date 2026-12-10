@@ -26,14 +26,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.app.ViewModelFactory;
-import com.example.helloworld_java.common.UiText;
-import com.example.helloworld_java.feature.home.TodoAdapter;
+import com.example.helloworld_java.di.ViewModelFactory;
+import com.example.helloworld_java.ui.text.UiText;
+import com.example.helloworld_java.feature.home.TaskAdapter;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.data.repository.TodoRepository;
-import com.example.helloworld_java.reminder.AndroidReminderGateway;
-import com.example.helloworld_java.reminder.ReminderScheduler;
-import com.example.helloworld_java.web.WebViewActivity;
+import com.example.helloworld_java.data.platform.reminder.AndroidReminderGateway;
+import com.example.helloworld_java.data.platform.reminder.ReminderScheduler;
+import com.example.helloworld_java.feature.web.WebViewActivity;
 import com.example.helloworld_java.feature.home.TaskEditorDialog;
 import com.example.helloworld_java.feature.home.HomeViewModel;
 import com.google.android.material.snackbar.Snackbar;
@@ -50,10 +50,10 @@ import com.google.android.material.snackbar.Snackbar;
  *
  * <p>数据库、线程、刷新逻辑全部不在这里了。</p>
  */
-public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickListener {
+public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickListener {
 
     private RecyclerView recyclerTasks;
-    private TodoAdapter todoAdapter;
+    private TaskAdapter todoAdapter;
     private ImageButton btnAddTask;
     private ImageButton btnSearch;
     private Button btnAddFirstTask;
@@ -138,7 +138,7 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
     }
 
     private void setupRecyclerView() {
-        todoAdapter = new TodoAdapter(this);
+        todoAdapter = new TaskAdapter(this);
         recyclerTasks.setLayoutManager(new LinearLayoutManager(getContext()));
         recyclerTasks.setAdapter(todoAdapter);
         setupSwipeToDelete();

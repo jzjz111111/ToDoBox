@@ -6,8 +6,8 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-import com.example.helloworld_java.common.Event;
-import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.core.Event;
+import com.example.helloworld_java.ui.text.UiText;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.model.UserProfile;
 import com.example.helloworld_java.data.repository.UserRepository;

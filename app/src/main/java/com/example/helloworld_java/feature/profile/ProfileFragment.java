@@ -23,13 +23,13 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
-import com.example.helloworld_java.app.ViewModelFactory;
-import com.example.helloworld_java.auth.LoginActivity;
-import com.example.helloworld_java.common.UiText;
+import com.example.helloworld_java.di.ViewModelFactory;
+import com.example.helloworld_java.feature.auth.LoginActivity;
+import com.example.helloworld_java.ui.text.UiText;
 import com.example.helloworld_java.data.model.UserProfile;
 import com.example.helloworld_java.data.repository.UserRepository;
 import com.example.helloworld_java.feature.settings.SettingsActivity;
-import com.example.helloworld_java.map.LocationActivity;
+import com.example.helloworld_java.feature.location.LocationActivity;
 
 import java.io.File;
 
@@ -48,10 +48,10 @@ public class ProfileFragment extends Fragment {
 
     // 这四行在布局里是「可点击的 LinearLayout 行」，不是卡片本身，
     // 只用到 setOnClickListener，所以声明成 View 即可。
-    private View cardEditProfile;
-    private View cardChangePassword;
-    private View cardSettings;
-    private View cardLocation;
+    private View rowEditProfile;
+    private View rowChangePassword;
+    private View rowSettings;
+    private View rowLocation;
 
     private ImageView ivAvatar;
     private Uri imageUri;
@@ -120,10 +120,10 @@ public class ProfileFragment extends Fragment {
         tvUsername = view.findViewById(R.id.tv_username);
         tvEmail = view.findViewById(R.id.tv_email);
         btnLogout = view.findViewById(R.id.btn_logout);
-        cardEditProfile = view.findViewById(R.id.card_edit_profile);
-        cardChangePassword = view.findViewById(R.id.card_change_password);
-        cardSettings = view.findViewById(R.id.card_settings);
-        cardLocation = view.findViewById(R.id.my_location);
+        rowEditProfile = view.findViewById(R.id.row_edit_profile);
+        rowChangePassword = view.findViewById(R.id.row_change_password);
+        rowSettings = view.findViewById(R.id.row_settings);
+        rowLocation = view.findViewById(R.id.my_location);
     }
 
     private void observeViewModel() {
@@ -163,20 +163,20 @@ public class ProfileFragment extends Fragment {
                 return;
             }
         }
-        ivAvatar.setImageResource(R.drawable.img_20251218_101555);
+        ivAvatar.setImageResource(R.drawable.img_default_avatar);
     }
 
     private void setupClickListeners() {
         ivAvatar.setOnClickListener(v -> showAvatarPickerDialog());
         btnLogout.setOnClickListener(v -> viewModel.logout());
 
-        cardEditProfile.setOnClickListener(v ->
+        rowEditProfile.setOnClickListener(v ->
                 editProfileLauncher.launch(new Intent(requireContext(), EditProfileActivity.class)));
-        cardChangePassword.setOnClickListener(v ->
+        rowChangePassword.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), ChangePasswordActivity.class)));
-        cardSettings.setOnClickListener(v ->
+        rowSettings.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), SettingsActivity.class)));
-        cardLocation.setOnClickListener(v ->
+        rowLocation.setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), LocationActivity.class)));
     }
 

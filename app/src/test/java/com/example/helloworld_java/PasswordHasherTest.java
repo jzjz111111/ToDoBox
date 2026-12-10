@@ -4,7 +4,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertTrue;
 
-import com.example.helloworld_java.data.local.security.PasswordHasher;
+import com.example.helloworld_java.domain.PasswordHasher;
 
 import org.junit.Test;
 

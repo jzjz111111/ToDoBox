@@ -1,14 +1,12 @@
 package com.example.helloworld_java.feature.focus;
 
-import android.app.Application;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 
-import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.common.Event;
@@ -29,7 +27,7 @@ import java.util.Locale;
  * <p>使用 SystemClock.elapsedRealtime() 作为基准计算剩余时间，即使某几次
  * 回调被系统延迟，下一次 tick 也会自动纠正，不会越走越慢。</p>
  */
-public class FocusViewModel extends AndroidViewModel {
+public class FocusViewModel extends ViewModel {
 
     public static final long WORK_TIME = 25 * 60 * 1000L;   // 25 分钟工作
     public static final long BREAK_TIME = 5 * 60 * 1000L;   // 5 分钟休息
@@ -66,9 +64,8 @@ public class FocusViewModel extends AndroidViewModel {
         }
     };
 
-    public FocusViewModel(@NonNull Application application) {
-        super(application);
-        repository = TomatoRepository.getInstance(application);
+    public FocusViewModel(TomatoRepository repository) {
+        this.repository = repository;
         refreshTodayCount();
     }
 

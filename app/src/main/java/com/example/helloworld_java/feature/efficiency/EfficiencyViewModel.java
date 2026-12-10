@@ -1,14 +1,12 @@
 package com.example.helloworld_java.feature.efficiency;
 
-import android.app.Application;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 
-import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.local.dao.TomatoRecordDao;
@@ -32,7 +30,7 @@ import java.util.Locale;
  * 后者依赖回调准时，一旦系统把回调延迟 300ms，秒数就会永久少算；
  * 前者每次都用“现在 - 开始时刻”重新算，即使回调晚了，下一次也会自动纠正。</p>
  */
-public class EfficiencyViewModel extends AndroidViewModel {
+public class EfficiencyViewModel extends ViewModel {
 
     /** 一个完整番茄钟的秒数 */
     public static final int TOMATO_SECONDS = 25 * 60;
@@ -80,9 +78,8 @@ public class EfficiencyViewModel extends AndroidViewModel {
         }
     };
 
-    public EfficiencyViewModel(@NonNull Application application) {
-        super(application);
-        repository = TomatoRepository.getInstance(application);
+    public EfficiencyViewModel(TomatoRepository repository) {
+        this.repository = repository;
     }
 
     /* ================= 计时器 ================= */

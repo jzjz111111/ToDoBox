@@ -1,11 +1,8 @@
 package com.example.helloworld_java.auth;
 
-import android.app.Application;
-
-import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.repository.UserRepository;
@@ -16,16 +13,15 @@ import com.example.helloworld_java.data.repository.UserRepository;
  * <p>这些规则以前写在 Activity 的两个正则里，注册页写一遍、登录页再写一遍，
  * 改规则要改多处。现在只有 {@link UserRepository} 一处。</p>
  */
-public class RegisterViewModel extends AndroidViewModel {
+public class RegisterViewModel extends ViewModel {
 
     private final UserRepository repository;
 
     private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> registerSuccess = new MutableLiveData<>();
 
-    public RegisterViewModel(@NonNull Application application) {
-        super(application);
-        repository = UserRepository.getInstance(application);
+    public RegisterViewModel(UserRepository repository) {
+        this.repository = repository;
     }
 
     public LiveData<Event<String>> getMessage() {

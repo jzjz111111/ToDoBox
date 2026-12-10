@@ -1,11 +1,8 @@
 package com.example.helloworld_java.feature.profile;
 
-import android.app.Application;
-
-import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.repository.UserRepository;
@@ -13,16 +10,15 @@ import com.example.helloworld_java.data.repository.UserRepository;
 /**
  * 修改密码页：校验原密码、新密码规则、两次是否一致，全部由仓库负责。
  */
-public class ChangePasswordViewModel extends AndroidViewModel {
+public class ChangePasswordViewModel extends ViewModel {
 
     private final UserRepository repository;
 
     private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> changed = new MutableLiveData<>();
 
-    public ChangePasswordViewModel(@NonNull Application application) {
-        super(application);
-        repository = UserRepository.getInstance(application);
+    public ChangePasswordViewModel(UserRepository repository) {
+        this.repository = repository;
     }
 
     public LiveData<Event<String>> getMessage() {

@@ -10,6 +10,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
+import com.example.helloworld_java.app.ViewModelFactory;
+import com.example.helloworld_java.data.repository.UserRepository;
 
 /**
  * 注册界面：只收集输入、显示提示。
@@ -57,7 +59,9 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void initViewModel() {
-        viewModel = new ViewModelProvider(this).get(RegisterViewModel.class);
+        viewModel = new ViewModelProvider(this,
+                ViewModelFactory.of(() -> new RegisterViewModel(UserRepository.getInstance(this))))
+                .get(RegisterViewModel.class);
 
         viewModel.getMessage().observe(this, event -> {
             String text = event == null ? null : event.getContentIfNotHandled();

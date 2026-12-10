@@ -13,8 +13,10 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
+import com.example.helloworld_java.app.ViewModelFactory;
 import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
+import com.example.helloworld_java.data.repository.TomatoRepository;
 import com.example.helloworld_java.ui.format.TimeFormatter;
 
 import java.util.List;
@@ -66,7 +68,11 @@ public class EfficiencyFragment extends Fragment {
 
     private void initViewModel() {
         // 取 Activity 作用域的 ViewModel：切 Tab 时 Fragment 的 View 会销毁，但这个对象不会
-        viewModel = new ViewModelProvider(requireActivity()).get(EfficiencyViewModel.class);
+        // Activity 作用域：切走再切回来，计时器还在跑
+        viewModel = new ViewModelProvider(requireActivity(),
+                ViewModelFactory.of(() -> new EfficiencyViewModel(
+                        TomatoRepository.getInstance(requireContext()))))
+                .get(EfficiencyViewModel.class);
         observeData();
     }
 

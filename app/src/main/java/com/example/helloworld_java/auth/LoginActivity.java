@@ -16,6 +16,8 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.app.MainActivity;
+import com.example.helloworld_java.app.ViewModelFactory;
+import com.example.helloworld_java.data.repository.UserRepository;
 
 /**
  * 登录界面：只负责“显示”和“转发”。
@@ -62,7 +64,10 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void initViewModel() {
-        viewModel = new ViewModelProvider(this).get(LoginViewModel.class);
+        // 依赖由界面层决定（组合根）：ViewModel 不再自己去 getInstance
+        viewModel = new ViewModelProvider(this,
+                ViewModelFactory.of(() -> new LoginViewModel(UserRepository.getInstance(this))))
+                .get(LoginViewModel.class);
 
         // 回填上次“记住密码”的账号
         if (viewModel.isRememberPassword()) {

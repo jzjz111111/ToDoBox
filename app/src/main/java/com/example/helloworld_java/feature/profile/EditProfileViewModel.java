@@ -1,11 +1,8 @@
 package com.example.helloworld_java.feature.profile;
 
-import android.app.Application;
-
-import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.model.UserProfile;
@@ -14,7 +11,7 @@ import com.example.helloworld_java.data.repository.UserRepository;
 /**
  * 编辑资料页：初始值从仓库读，保存时由仓库判断“账号格式 / 邮箱格式 / 是否被占用”。
  */
-public class EditProfileViewModel extends AndroidViewModel {
+public class EditProfileViewModel extends ViewModel {
 
     private final UserRepository repository;
 
@@ -22,9 +19,8 @@ public class EditProfileViewModel extends AndroidViewModel {
     private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> saved = new MutableLiveData<>();
 
-    public EditProfileViewModel(@NonNull Application application) {
-        super(application);
-        repository = UserRepository.getInstance(application);
+    public EditProfileViewModel(UserRepository repository) {
+        this.repository = repository;
         initial.setValue(repository.loadProfile());
     }
 

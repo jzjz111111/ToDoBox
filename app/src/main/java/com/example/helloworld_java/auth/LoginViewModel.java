@@ -1,11 +1,8 @@
 package com.example.helloworld_java.auth;
 
-import android.app.Application;
-
-import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.repository.UserRepository;
@@ -16,16 +13,15 @@ import com.example.helloworld_java.data.repository.UserRepository;
  * <p>Activity 里不再出现 {@code SharedPreferences}、不再出现“密码对不对”的判断，
  * 只负责把输入框内容交给这里，再把这里发出的 Toast / 跳转事件做出来。</p>
  */
-public class LoginViewModel extends AndroidViewModel {
+public class LoginViewModel extends ViewModel {
 
     private final UserRepository repository;
 
     private final MutableLiveData<Event<String>> message = new MutableLiveData<>();
     private final MutableLiveData<Event<Boolean>> loginSuccess = new MutableLiveData<>();
 
-    public LoginViewModel(@NonNull Application application) {
-        super(application);
-        repository = UserRepository.getInstance(application);
+    public LoginViewModel(UserRepository repository) {
+        this.repository = repository;
     }
 
     public LiveData<Event<String>> getMessage() {

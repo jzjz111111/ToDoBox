@@ -24,8 +24,10 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
+import com.example.helloworld_java.app.ViewModelFactory;
 import com.example.helloworld_java.auth.LoginActivity;
 import com.example.helloworld_java.data.model.UserProfile;
+import com.example.helloworld_java.data.repository.UserRepository;
 import com.example.helloworld_java.feature.settings.SettingsActivity;
 import com.example.helloworld_java.map.LocationActivity;
 
@@ -61,7 +63,10 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        viewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
+        viewModel = new ViewModelProvider(this,
+                ViewModelFactory.of(() -> new ProfileViewModel(
+                        UserRepository.getInstance(requireContext()))))
+                .get(ProfileViewModel.class);
 
         takePhotoLauncher = registerForActivityResult(
                 new ActivityResultContracts.TakePicture(),

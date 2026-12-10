@@ -9,6 +9,8 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
+import com.example.helloworld_java.app.ViewModelFactory;
+import com.example.helloworld_java.data.repository.UserRepository;
 import com.google.android.material.textfield.TextInputEditText;
 
 /**
@@ -40,7 +42,10 @@ public class EditProfileActivity extends AppCompatActivity {
     }
 
     private void initViewModel(Bundle savedInstanceState) {
-        viewModel = new ViewModelProvider(this).get(EditProfileViewModel.class);
+        viewModel = new ViewModelProvider(this,
+                ViewModelFactory.of(() -> new EditProfileViewModel(
+                        UserRepository.getInstance(this))))
+                .get(EditProfileViewModel.class);
 
         // 只在首次进入时回填，避免转屏后把用户正在输入的内容覆盖掉
         if (savedInstanceState == null) {

@@ -1,19 +1,14 @@
 package com.example.helloworld_java.feature.home;
 
-import android.app.Application;
-import android.content.Context;
-
-import androidx.annotation.NonNull;
-import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MediatorLiveData;
 import androidx.lifecycle.MutableLiveData;
+import androidx.lifecycle.ViewModel;
 
 import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.data.local.entity.TodoTask;
 import com.example.helloworld_java.data.repository.TodoRepository;
-import com.example.helloworld_java.reminder.NotificationHelper;
-import com.example.helloworld_java.reminder.ReminderScheduler;
+import com.example.helloworld_java.reminder.ReminderGateway;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -28,7 +23,7 @@ import java.util.List;
  *
  * <p>业务规则也在这里：新增还是更新（看 id）、完成/取消完成后闹钟怎么处理。</p>
  */
-public class HomeViewModel extends AndroidViewModel {
+public class HomeViewModel extends ViewModel {
 
     /** 一次性的界面状态：列表 + 两个计数，避免 UI 层东拼西凑 */
     public static class UiState {
@@ -48,6 +43,8 @@ public class HomeViewModel extends AndroidViewModel {
     }
 
     private final TodoRepository repository;
+    /** 提醒能力：接口而非 static 工具类，便于测试时替换实现 */
+    private final ReminderGateway reminders;
     private final MediatorLiveData<UiState> uiState = new MediatorLiveData<>();
 
     /** 一次性事件：任务已存好，但系统不允许精确闹钟，需要引导用户去授权 */
@@ -59,9 +56,9 @@ public class HomeViewModel extends AndroidViewModel {
     private List<TodoTask> pendingTasks = Collections.emptyList();
     private List<TodoTask> completedTasks = Collections.emptyList();
 
-    public HomeViewModel(@NonNull Application application) {
-        super(application);
-        repository = TodoRepository.getInstance(application);
+    public HomeViewModel(TodoRepository repository, ReminderGateway reminders) {
+        this.repository = repository;
+        this.reminders = reminders;
 
         // 两个数据源合并成一个 UI 状态：任何一个变了就重算
         uiState.addSource(repository.getPendingTasks(), list -> {
@@ -128,7 +125,7 @@ public class HomeViewModel extends AndroidViewModel {
         boolean hasFutureReminder = !task.isCompleted()
                 && task.getReminderTime() != null
                 && task.getReminderTime().after(new Date());
-        if (hasFutureReminder && !ReminderScheduler.canScheduleExact(getApplication())) {
+        if (hasFutureReminder && !reminders.canScheduleExact()) {
             exactAlarmPermissionEvent.setValue(new Event<>(true));
         }
     }
@@ -146,8 +143,8 @@ public class HomeViewModel extends AndroidViewModel {
         repository.delete(task, new TodoRepository.OnDone<Void>() {
             @Override
             public void onDone(Void ignored) {
-                ReminderScheduler.cancel(getApplication(), task.getId());
-                NotificationHelper.cancelShownNotification(getApplication(), task.getId());
+                reminders.cancel(task.getId());
+                reminders.cancelShownNotification(task.getId());
             }
 
             @Override
@@ -181,14 +178,13 @@ public class HomeViewModel extends AndroidViewModel {
      * 已完成 / 没有提醒时间 / 提醒时间已经过去 → 取消；否则重新排。
      */
     private void rescheduleReminder(TodoTask task) {
-        Context context = getApplication();
         boolean shouldCancel = task.isCompleted()
                 || task.getReminderTime() == null
                 || !task.getReminderTime().after(new Date());
         if (shouldCancel) {
-            ReminderScheduler.cancel(context, task.getId());
+            reminders.cancel(task.getId());
         } else {
-            ReminderScheduler.schedule(context, task);
+            reminders.schedule(task);
         }
     }
 

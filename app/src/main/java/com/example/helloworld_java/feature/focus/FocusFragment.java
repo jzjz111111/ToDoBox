@@ -14,6 +14,8 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.example.helloworld_java.R;
+import com.example.helloworld_java.app.ViewModelFactory;
+import com.example.helloworld_java.data.repository.TomatoRepository;
 import com.example.helloworld_java.ui.widget.CircleProgressView;
 import com.example.helloworld_java.feature.focus.FocusViewModel;
 
@@ -49,7 +51,10 @@ public class FocusFragment extends Fragment {
         initViews(view);
         // 作用域挂在 Activity 上：切到别的 Tab 时本 Fragment 会销毁，
         // 但 ViewModel 还在，计时继续走。
-        viewModel = new ViewModelProvider(requireActivity()).get(FocusViewModel.class);
+        viewModel = new ViewModelProvider(requireActivity(),
+                ViewModelFactory.of(() -> new FocusViewModel(
+                        TomatoRepository.getInstance(requireContext()))))
+                .get(FocusViewModel.class);
         return view;
     }
 

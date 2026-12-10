@@ -26,8 +26,11 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.helloworld_java.R;
+import com.example.helloworld_java.app.ViewModelFactory;
 import com.example.helloworld_java.feature.home.TodoAdapter;
 import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.data.repository.TodoRepository;
+import com.example.helloworld_java.reminder.AndroidReminderGateway;
 import com.example.helloworld_java.reminder.ReminderScheduler;
 import com.example.helloworld_java.web.WebViewActivity;
 import com.example.helloworld_java.feature.home.TaskEditorDialog;
@@ -89,7 +92,12 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        viewModel = new ViewModelProvider(this).get(HomeViewModel.class);
+        // 组合根：在这里决定 ViewModel 用哪个仓库、哪个提醒实现
+        viewModel = new ViewModelProvider(this,
+                ViewModelFactory.of(() -> new HomeViewModel(
+                        TodoRepository.getInstance(requireContext()),
+                        new AndroidReminderGateway(requireContext()))))
+                .get(HomeViewModel.class);
         observeViewModel();
         listenTaskEditorResult();
         checkNotificationPermission();

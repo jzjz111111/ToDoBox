@@ -1,5 +1,6 @@
 package com.example.helloworld_java.app;
 
+import com.example.helloworld_java.databinding.ActivityMainBinding;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -36,6 +37,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
  * {@code keytool -list -v -keystore %USERPROFILE%\.android\debug.keystore -alias androiddebugkey -storepass android}</p>
  */
 public class MainActivity extends AppCompatActivity {
+    private ActivityMainBinding binding;
 
     private static final String TAG_HOME = "tab_home";
     private static final String TAG_FOCUS = "tab_focus";
@@ -57,7 +59,8 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
         ThemeManager.applyTheme(this);
-        setContentView(R.layout.activity_main);
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         // 通知渠道已在 ToDoBoxApp.onCreate 里创建（应用级初始化，不依赖本界面）
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -94,7 +97,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupBottomNavigation() {
-        bottomNav = findViewById(R.id.bottom_navigation);
+        bottomNav = binding.bottomNavigation;
         bottomNav.setOnItemSelectedListener(this::handleNavigation);
     }
 

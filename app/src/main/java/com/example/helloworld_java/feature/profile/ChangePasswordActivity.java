@@ -1,5 +1,6 @@
 package com.example.helloworld_java.feature.profile;
 
+import com.example.helloworld_java.databinding.ActivityChangePasswordBinding;
 import android.os.Bundle;
 
 import com.example.helloworld_java.ui.theme.ThemeManager;
@@ -19,6 +20,7 @@ import com.google.android.material.textfield.TextInputEditText;
  * 修改密码：三项校验（原密码、新密码规则、两次一致）全部交给仓库，界面只转发。
  */
 public class ChangePasswordActivity extends AppCompatActivity {
+    private ActivityChangePasswordBinding binding;
 
     private TextInputEditText etOldPwd;
     private TextInputEditText etNewPwd;
@@ -33,18 +35,19 @@ public class ChangePasswordActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
         ThemeManager.applyTheme(this);
-        setContentView(R.layout.activity_change_password);
+        binding = ActivityChangePasswordBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         initViews();
         initViewModel();
         bindClickListeners();
     }
 
     private void initViews() {
-        btnReturn = findViewById(R.id.btn_return);
-        etOldPwd = findViewById(R.id.et_old_pwd);
-        etNewPwd = findViewById(R.id.et_new_pwd);
-        etConfirmPwd = findViewById(R.id.et_confirm_pwd);
-        btnSavePwd = findViewById(R.id.btn_save_pwd);
+        btnReturn = binding.btnReturn;
+        etOldPwd = binding.etOldPwd;
+        etNewPwd = binding.etNewPwd;
+        etConfirmPwd = binding.etConfirmPwd;
+        btnSavePwd = binding.btnSavePwd;
     }
 
     private void initViewModel() {

@@ -1,5 +1,6 @@
 package com.example.helloworld_java.feature.focus;
 
+import com.example.helloworld_java.databinding.FragmentFocusBinding;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -31,6 +32,7 @@ import java.util.Locale;
  * 被销毁重建（转屏、切底部导航、进后台回来）都不会影响计时。</p>
  */
 public class FocusFragment extends Fragment {
+    private FragmentFocusBinding binding;
 
     private static final int COLOR_WORK = 0xFFFF5722;   // 工作阶段：橙色
     private static final int COLOR_BREAK = 0xFF4CAF50;  // 休息阶段：绿色
@@ -50,7 +52,8 @@ public class FocusFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_focus, container, false);
+        binding = FragmentFocusBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
         initViews(view);
         // 作用域挂在 Activity 上：切到别的 Tab 时本 Fragment 会销毁，
         // 但 ViewModel 还在，计时继续走。
@@ -76,13 +79,13 @@ public class FocusFragment extends Fragment {
     }
 
     private void initViews(View view) {
-        tvStatus = view.findViewById(R.id.tv_status);
-        tvTodayCount = view.findViewById(R.id.tv_today_count);
-        tvRound = view.findViewById(R.id.tv_round);
-        btnStart = view.findViewById(R.id.btn_start);
-        btnPause = view.findViewById(R.id.btn_pause);
-        btnReset = view.findViewById(R.id.btn_reset);
-        circleProgress = view.findViewById(R.id.circle_progress);
+        tvStatus = binding.tvStatus;
+        tvTodayCount = binding.tvTodayCount;
+        tvRound = binding.tvRound;
+        btnStart = binding.btnStart;
+        btnPause = binding.btnPause;
+        btnReset = binding.btnReset;
+        circleProgress = binding.circleProgress;
         circleProgress.setMaxProgress(100);
     }
 
@@ -124,5 +127,11 @@ public class FocusFragment extends Fragment {
         boolean running = Boolean.TRUE.equals(isRunning);
         btnStart.setEnabled(!running);
         btnPause.setEnabled(running);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

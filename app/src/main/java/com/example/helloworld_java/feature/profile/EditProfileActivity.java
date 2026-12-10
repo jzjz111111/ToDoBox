@@ -1,5 +1,6 @@
 package com.example.helloworld_java.feature.profile;
 
+import com.example.helloworld_java.databinding.ActivityEditProfileBinding;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -20,6 +21,7 @@ import com.google.android.material.textfield.TextInputEditText;
  * 编辑资料：回填由 ViewModel 提供，保存规则由仓库判断，本类只做显示与跳转。
  */
 public class EditProfileActivity extends AppCompatActivity {
+    private ActivityEditProfileBinding binding;
 
     private TextInputEditText etUsername;
     private TextInputEditText etEmail;
@@ -33,17 +35,18 @@ public class EditProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
         ThemeManager.applyTheme(this);
-        setContentView(R.layout.activity_edit_profile);
+        binding = ActivityEditProfileBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         initViews();
         initViewModel(savedInstanceState);
         bindClickListeners();
     }
 
     private void initViews() {
-        etUsername = findViewById(R.id.et_username);
-        etEmail = findViewById(R.id.et_email);
-        btnSave = findViewById(R.id.btn_save);
-        btnReturn = findViewById(R.id.btn_return);
+        etUsername = binding.etUsername;
+        etEmail = binding.etEmail;
+        btnSave = binding.btnSave;
+        btnReturn = binding.btnReturn;
     }
 
     private void initViewModel(Bundle savedInstanceState) {

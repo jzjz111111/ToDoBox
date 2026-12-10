@@ -3,9 +3,6 @@ package com.example.helloworld_java.feature.home;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CheckBox;
-import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
@@ -14,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.local.entity.TodoTask;
+import com.example.helloworld_java.databinding.ItemTaskBinding;
 
 import java.text.SimpleDateFormat;
 import java.util.Locale;
@@ -24,6 +22,9 @@ import java.util.Locale;
  * <p>继承 {@link ListAdapter} 而不是裸的 RecyclerView.Adapter：
  * 调用方只需 {@code submitList(新列表)}，DiffUtil 会在后台线程比较新旧列表，
  * 只刷新真正变化的行，并自带增删动画。</p>
+ *
+ * <p>绑定用 ViewBinding：{@link ItemTaskBinding} 由 item_task.xml 生成，
+ * 字段类型与布局里的标签一致，改错类型编译期就会报错。</p>
  */
 public class TaskAdapter extends ListAdapter<TodoTask, TaskAdapter.TaskViewHolder> {
 
@@ -61,8 +62,9 @@ public class TaskAdapter extends ListAdapter<TodoTask, TaskAdapter.TaskViewHolde
     @NonNull
     @Override
     public TaskViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_task, parent, false);
-        return new TaskViewHolder(view);
+        ItemTaskBinding binding = ItemTaskBinding.inflate(
+                LayoutInflater.from(parent.getContext()), parent, false);
+        return new TaskViewHolder(binding);
     }
 
     @Override
@@ -71,23 +73,11 @@ public class TaskAdapter extends ListAdapter<TodoTask, TaskAdapter.TaskViewHolde
     }
 
     public class TaskViewHolder extends RecyclerView.ViewHolder {
-        private final CheckBox cbCompleted;
-        private final TextView tvTaskTitle;
-        private final TextView tvTaskDescription;
-        private final TextView tvDueDate;
-        private final TextView tvTaskCategory;
-        private final ImageView ivPriority;
-        private final ImageView ivReminder;
+        private final ItemTaskBinding binding;
 
-        public TaskViewHolder(@NonNull View itemView) {
-            super(itemView);
-            cbCompleted = itemView.findViewById(R.id.cb_completed);
-            tvTaskTitle = itemView.findViewById(R.id.tv_task_title);
-            tvTaskCategory = itemView.findViewById(R.id.tv_task_category);
-            tvTaskDescription = itemView.findViewById(R.id.tv_task_description);
-            tvDueDate = itemView.findViewById(R.id.tv_due_date);
-            ivPriority = itemView.findViewById(R.id.iv_priority);
-            ivReminder = itemView.findViewById(R.id.iv_reminder);
+        public TaskViewHolder(@NonNull ItemTaskBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
             setupClickListeners();
         }
 
@@ -102,49 +92,52 @@ public class TaskAdapter extends ListAdapter<TodoTask, TaskAdapter.TaskViewHolde
 
         public void bind(TodoTask task) {
             // 先摘掉监听，避免复用时 setChecked 触发一次假的“完成”回调
-            cbCompleted.setOnCheckedChangeListener(null);
-            cbCompleted.setChecked(task.isCompleted());
-            cbCompleted.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            binding.cbCompleted.setOnCheckedChangeListener(null);
+            binding.cbCompleted.setChecked(task.isCompleted());
+            binding.cbCompleted.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 int position = getBindingAdapterPosition();
                 if (listener != null && position != RecyclerView.NO_POSITION) {
                     listener.onTaskComplete(getItem(position), isChecked);
                 }
             });
 
-            tvTaskTitle.setText(task.getTitle());
-            tvTaskDescription.setText(task.getDescription());
+            binding.tvTaskTitle.setText(task.getTitle());
+            binding.tvTaskDescription.setText(task.getDescription());
             if (task.getDueDate() != null) {
-                tvDueDate.setText(dateFormat.format(task.getDueDate()));
+                binding.tvDueDate.setText(dateFormat.format(task.getDueDate()));
             } else {
-                tvDueDate.setText(R.string.no_due_date);
+                binding.tvDueDate.setText(R.string.no_due_date);
             }
             setPriorityColor(task.getPriority());
-            ivReminder.setVisibility(task.isHasReminder() ? View.VISIBLE : View.GONE);
+            binding.ivReminder.setVisibility(task.isHasReminder() ? View.VISIBLE : View.GONE);
             if (task.getCategory() != null && !task.getCategory().isEmpty()) {
-                tvTaskCategory.setText(task.getCategory());
-                tvTaskCategory.setVisibility(View.VISIBLE);
+                binding.tvTaskCategory.setText(task.getCategory());
+                binding.tvTaskCategory.setVisibility(View.VISIBLE);
             } else {
-                tvTaskCategory.setVisibility(View.GONE);
+                binding.tvTaskCategory.setVisibility(View.GONE);
             }
             float alpha = task.isCompleted() ? 0.5f : 1.0f;
-            tvTaskTitle.setAlpha(alpha);
-            tvTaskDescription.setAlpha(alpha);
-            tvDueDate.setAlpha(alpha);
-            tvTaskCategory.setAlpha(alpha);
-            ivPriority.setAlpha(alpha);
+            binding.tvTaskTitle.setAlpha(alpha);
+            binding.tvTaskDescription.setAlpha(alpha);
+            binding.tvDueDate.setAlpha(alpha);
+            binding.tvTaskCategory.setAlpha(alpha);
+            binding.ivPriority.setAlpha(alpha);
         }
 
         private void setPriorityColor(int priority) {
             switch (priority) {
                 case 3: // 高优先级
-                    ivPriority.setColorFilter(itemView.getContext().getColor(android.R.color.holo_red_light));
+                    binding.ivPriority.setColorFilter(
+                            itemView.getContext().getColor(android.R.color.holo_red_light));
                     break;
                 case 2: // 中优先级
-                    ivPriority.setColorFilter(itemView.getContext().getColor(android.R.color.holo_orange_light));
+                    binding.ivPriority.setColorFilter(
+                            itemView.getContext().getColor(android.R.color.holo_orange_light));
                     break;
                 case 1: // 低优先级
                 default:
-                    ivPriority.setColorFilter(itemView.getContext().getColor(android.R.color.holo_green_light));
+                    binding.ivPriority.setColorFilter(
+                            itemView.getContext().getColor(android.R.color.holo_green_light));
                     break;
             }
         }

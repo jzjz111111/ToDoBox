@@ -1,5 +1,6 @@
 package com.example.helloworld_java.feature.home;
 
+import com.example.helloworld_java.databinding.FragmentHomeBinding;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -50,6 +51,7 @@ import com.google.android.material.snackbar.Snackbar;
  * <p>数据库、线程、刷新逻辑全部不在这里了。</p>
  */
 public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickListener {
+    private FragmentHomeBinding binding;
 
     private RecyclerView recyclerTasks;
     private TaskAdapter todoAdapter;
@@ -81,7 +83,8 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_home, container, false);
+        binding = FragmentHomeBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
         initViews(view);
         bindButtonClicks();
         setupRecyclerView();
@@ -120,12 +123,12 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
     }
 
     private void initViews(View view) {
-        recyclerTasks = view.findViewById(R.id.recycler_tasks);
-        btnAddTask = view.findViewById(R.id.btn_add_task);
-        btnAddFirstTask = view.findViewById(R.id.btn_add_first_task);
-        tvPendingCount = view.findViewById(R.id.tv_pending_count);
-        tvCompletedCount = view.findViewById(R.id.tv_completed_count);
-        layoutEmpty = view.findViewById(R.id.layout_empty);
+        recyclerTasks = binding.recyclerTasks;
+        btnAddTask = binding.btnAddTask;
+        btnAddFirstTask = binding.btnAddFirstTask;
+        tvPendingCount = binding.tvPendingCount;
+        tvCompletedCount = binding.tvCompletedCount;
+        layoutEmpty = binding.layoutEmpty;
     }
 
     private void bindButtonClicks() {
@@ -244,5 +247,11 @@ public class HomeFragment extends Fragment implements TaskAdapter.OnTaskClickLis
                 requestNotificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
             }
         }
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

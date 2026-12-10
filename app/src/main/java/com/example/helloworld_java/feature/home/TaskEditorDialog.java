@@ -1,5 +1,6 @@
 package com.example.helloworld_java.feature.home;
 
+import com.example.helloworld_java.databinding.DialogTaskEditorBinding;
 import android.widget.Toast;
 import android.app.AlertDialog;
 import android.app.Dialog;
@@ -45,6 +46,7 @@ import java.util.Objects;
  * {@link #onSaveInstanceState(Bundle)} 里保存，转屏后原样恢复。</p>
  */
 public class TaskEditorDialog extends DialogFragment {
+    private DialogTaskEditorBinding binding;
 
     /** 结果回传的“频道名”，发送方和接收方必须一致 */
     public static final String REQUEST_KEY = "task_editor_result";
@@ -100,7 +102,8 @@ public class TaskEditorDialog extends DialogFragment {
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState) {
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         LayoutInflater inflater = requireActivity().getLayoutInflater();
-        View view = inflater.inflate(R.layout.dialog_task_editor, null);
+        binding = DialogTaskEditorBinding.inflate(inflater);
+        View view = binding.getRoot();
         initViews(view);
         bindButtonClick();
         setupSpinners();
@@ -143,12 +146,12 @@ public class TaskEditorDialog extends DialogFragment {
     }
 
     private void initViews(View view) {
-        etTitle = view.findViewById(R.id.et_title);
-        etDescription = view.findViewById(R.id.et_description);
-        spinnerPriority = view.findViewById(R.id.spinner_priority);
-        spinnerCategory = view.findViewById(R.id.spinner_category);
-        btnSetDueDate = view.findViewById(R.id.btn_set_due_date);
-        btnSetReminder = view.findViewById(R.id.btn_set_reminder);
+        etTitle = binding.etTitle;
+        etDescription = binding.etDescription;
+        spinnerPriority = binding.spinnerPriority;
+        spinnerCategory = binding.spinnerCategory;
+        btnSetDueDate = binding.btnSetDueDate;
+        btnSetReminder = binding.btnSetReminder;
     }
     private void bindButtonClick(){
         btnSetDueDate.setOnClickListener(v -> showDatePicker());

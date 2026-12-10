@@ -1,5 +1,6 @@
 package com.example.helloworld_java.feature.auth;
 
+import com.example.helloworld_java.databinding.ActivityRegisterBinding;
 import android.os.Bundle;
 
 import com.example.helloworld_java.ui.theme.ThemeManager;
@@ -23,6 +24,7 @@ import com.example.helloworld_java.data.repository.UserRepository;
  * {@link RegisterViewModel} 与 {@code UserRepository} 里，界面不再持有正则。</p>
  */
 public class RegisterActivity extends AppCompatActivity {
+    private ActivityRegisterBinding binding;
 
     private EditText etRegisterAccount;
     private EditText etRegisterPwd;
@@ -37,7 +39,8 @@ public class RegisterActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
         ThemeManager.applyTheme(this);
-        setContentView(R.layout.activity_register);
+        binding = ActivityRegisterBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         initViews();
         setEditTextProperties();
         initViewModel();
@@ -45,11 +48,11 @@ public class RegisterActivity extends AppCompatActivity {
     }
 
     private void initViews() {
-        etRegisterAccount = findViewById(R.id.et_register_account);
-        etRegisterPwd = findViewById(R.id.et_register_pwd);
-        etRegisterConfirmPwd = findViewById(R.id.et_register_confirm_pwd);
-        btnRegister = findViewById(R.id.btn_register_submit);
-        btnBackLogin = findViewById(R.id.btn_back_login);
+        etRegisterAccount = binding.etRegisterAccount;
+        etRegisterPwd = binding.etRegisterPwd;
+        etRegisterConfirmPwd = binding.etRegisterConfirmPwd;
+        btnRegister = binding.btnRegisterSubmit;
+        btnBackLogin = binding.btnBackLogin;
     }
 
     private void setEditTextProperties() {

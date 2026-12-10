@@ -1,5 +1,6 @@
 package com.example.helloworld_java.feature.profile;
 
+import com.example.helloworld_java.databinding.FragmentProfileBinding;
 import static android.app.Activity.RESULT_OK;
 
 import android.app.AlertDialog;
@@ -40,6 +41,7 @@ import java.io.File;
  * 本类只做：选图、显示、跳转。</p>
  */
 public class ProfileFragment extends Fragment {
+    private FragmentProfileBinding binding;
 
     private TextView tvUsername;
     private TextView tvEmail;
@@ -100,7 +102,8 @@ public class ProfileFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_profile, container, false);
+        binding = FragmentProfileBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
         initViews(view);
         observeViewModel();
         setupClickListeners();
@@ -114,13 +117,13 @@ public class ProfileFragment extends Fragment {
     }
 
     private void initViews(View view) {
-        ivAvatar = view.findViewById(R.id.iv_avatar);
-        tvUsername = view.findViewById(R.id.tv_username);
-        tvEmail = view.findViewById(R.id.tv_email);
-        btnLogout = view.findViewById(R.id.btn_logout);
-        rowEditProfile = view.findViewById(R.id.row_edit_profile);
-        rowChangePassword = view.findViewById(R.id.row_change_password);
-        rowSettings = view.findViewById(R.id.row_settings);
+        ivAvatar = binding.ivAvatar;
+        tvUsername = binding.tvUsername;
+        tvEmail = binding.tvEmail;
+        btnLogout = binding.btnLogout;
+        rowEditProfile = binding.rowEditProfile;
+        rowChangePassword = binding.rowChangePassword;
+        rowSettings = binding.rowSettings;
     }
 
     private void observeViewModel() {
@@ -194,5 +197,11 @@ public class ProfileFragment extends Fragment {
         imageUri = FileProvider.getUriForFile(requireContext(),
                 "com.example.helloworld_java.provider", photoFile);
         takePhotoLauncher.launch(imageUri);
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

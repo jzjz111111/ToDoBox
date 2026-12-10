@@ -1,5 +1,6 @@
 package com.example.helloworld_java.feature.auth;
 
+import com.example.helloworld_java.databinding.ActivityLoginBinding;
 import android.content.Intent;
 import android.os.Bundle;
 
@@ -30,6 +31,7 @@ import com.example.helloworld_java.data.repository.UserRepository;
  * 本类没有一行 SharedPreferences。</p>
  */
 public class LoginActivity extends AppCompatActivity {
+    private ActivityLoginBinding binding;
 
     private EditText etAccount;
     private EditText etPwd;
@@ -45,7 +47,8 @@ public class LoginActivity extends AppCompatActivity {
         // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
         ThemeManager.applyTheme(this);
         EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_login);
+        binding = ActivityLoginBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
         adaptSystemBars();
         initViews();
         initViewModel();
@@ -53,7 +56,7 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void adaptSystemBars() {
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(binding.main, (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
@@ -61,11 +64,11 @@ public class LoginActivity extends AppCompatActivity {
     }
 
     private void initViews() {
-        etAccount = findViewById(R.id.et_account);
-        etPwd = findViewById(R.id.et_pwd);
-        cbRememberPwd = findViewById(R.id.cb_remember_pwd);
-        btnLogin = findViewById(R.id.btn_login);
-        btnRegister = findViewById(R.id.btn_register);
+        etAccount = binding.etAccount;
+        etPwd = binding.etPwd;
+        cbRememberPwd = binding.cbRememberPwd;
+        btnLogin = binding.btnLogin;
+        btnRegister = binding.btnRegister;
     }
 
     private void initViewModel() {

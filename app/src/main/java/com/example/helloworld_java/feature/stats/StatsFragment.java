@@ -1,5 +1,6 @@
 package com.example.helloworld_java.feature.stats;
 
+import com.example.helloworld_java.databinding.FragmentStatsBinding;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -26,6 +27,7 @@ import java.util.List;
  * 番茄钟只在专注页启动，避免同一段时间被两条线各记一次。</p>
  */
 public class StatsFragment extends Fragment {
+    private FragmentStatsBinding binding;
 
     private TextView tvTodayTomatoCount, tvTodayDuration;
     private TextView tvTotalTomatoCount, tvTotalDuration, tvAverageDailyDuration, tvStreakDays;
@@ -36,7 +38,8 @@ public class StatsFragment extends Fragment {
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_stats, container, false);
+        binding = FragmentStatsBinding.inflate(inflater, container, false);
+        View view = binding.getRoot();
         initViews(view);
         initViewModel();
         return view;
@@ -49,14 +52,14 @@ public class StatsFragment extends Fragment {
     }
 
     private void initViews(View view) {
-        tvTodayTomatoCount = view.findViewById(R.id.tv_today_tomato_count);
-        tvTodayDuration = view.findViewById(R.id.tv_today_duration);
-        tvTotalTomatoCount = view.findViewById(R.id.tv_total_tomato_count);
-        tvTotalDuration = view.findViewById(R.id.tv_total_duration);
-        tvStreakDays = view.findViewById(R.id.tv_streak_days);
-        tvBestRecord = view.findViewById(R.id.tv_best_record);
-        tvTodayRecords = view.findViewById(R.id.tv_today_records);
-        tvAverageDailyDuration = view.findViewById(R.id.tv_avg_daily_duration);
+        tvTodayTomatoCount = binding.tvTodayTomatoCount;
+        tvTodayDuration = binding.tvTodayDuration;
+        tvTotalTomatoCount = binding.tvTotalTomatoCount;
+        tvTotalDuration = binding.tvTotalDuration;
+        tvStreakDays = binding.tvStreakDays;
+        tvBestRecord = binding.tvBestRecord;
+        tvTodayRecords = binding.tvTodayRecords;
+        tvAverageDailyDuration = binding.tvAvgDailyDuration;
     }
 
     private void initViewModel() {
@@ -122,5 +125,11 @@ public class StatsFragment extends Fragment {
             sb.deleteCharAt(sb.length() - 1);
         }
         tvTodayRecords.setText(sb.toString());
+    }
+
+    @Override
+    public void onDestroyView() {
+        super.onDestroyView();
+        binding = null;
     }
 }

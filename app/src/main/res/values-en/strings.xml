@@ -2,6 +2,8 @@
 <resources>
 
     <string name="login_title">Sign in</string>
+    <string name="login_subtitle">Sign in to sync your tasks and focus records</string>
+    <string name="remember_pwd">Remember password</string>
     <string name="account_hint">Enter your account</string>
     <string name="login_btn_text">Sign in</string>
     <string name="pwd_hint">Enter your password</string>

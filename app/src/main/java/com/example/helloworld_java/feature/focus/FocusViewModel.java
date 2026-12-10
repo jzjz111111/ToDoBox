@@ -11,7 +11,6 @@ import androidx.lifecycle.ViewModel;
 import com.example.helloworld_java.R;
 import com.example.helloworld_java.common.Event;
 import com.example.helloworld_java.common.UiText;
-import com.example.helloworld_java.R;
 import com.example.helloworld_java.data.local.entity.TomatoRecord;
 import com.example.helloworld_java.data.repository.TomatoRepository;
 
@@ -134,7 +133,9 @@ public class FocusViewModel extends ViewModel {
         running.setValue(false);
         publish(Math.max(left, 0L));
         statusRes.setValue(R.string.focus_status_paused);
-        saveInterruptedRecord();
+        // 暂停不写库：按产品决策（方案 B），暂停只是“停表”，只有主动重置才算中断。
+        // 否则用户回一条消息就产生一条 interrupted 记录，统计会失真。
+        // 开始时刻 sessionStartWall 保留，恢复时继续累计。
     }
 
     public void reset() {

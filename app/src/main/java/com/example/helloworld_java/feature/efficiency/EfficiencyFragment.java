@@ -145,7 +145,7 @@ public class EfficiencyFragment extends Fragment {
 
     private void updateTodayRecords(List<TomatoRecord> records) {
         if (records == null || records.isEmpty()) {
-            tvTodayRecords.setText("暂无记录");
+            tvTodayRecords.setText(R.string.no_record);
             return;
         }
 
@@ -157,7 +157,7 @@ public class EfficiencyFragment extends Fragment {
                     .append(TimeFormatter.timeRange(record.getStartTime(), record.getEndTime()))
                     .append(" - ")
                     .append(TimeFormatter.durationMinutes(record.getDuration()))
-                    .append("分钟")
+                    .append(getString(R.string.minutes))
                     .append("\n");
         }
         if (sb.length() > 0) {

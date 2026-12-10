@@ -83,7 +83,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void redirectToLogin() {
-        Toast.makeText(this, "请先登录", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.please_login_first, Toast.LENGTH_SHORT).show();
         Intent intent = new Intent(this, LoginActivity.class);
         startActivity(intent);
         finish();
@@ -185,14 +185,14 @@ public class MainActivity extends AppCompatActivity {
     private String titleOf(String tag) {
         switch (tag) {
             case TAG_FOCUS:
-                return "专注模式";
+                return getString(R.string.focus_pattern);
             case TAG_EFFICIENCY:
-                return "效率统计";
+                return getString(R.string.efficiency_statistics);
             case TAG_PROFILE:
-                return "个人中心";
+                return getString(R.string.profile_center);
             case TAG_HOME:
             default:
-                return "我的待办";
+                return getString(R.string.my_todo);
         }
     }
 }

@@ -60,7 +60,7 @@ public class ChangePasswordActivity extends AppCompatActivity {
             if (changed == null || !changed) {
                 return;
             }
-            Toast.makeText(this, "密码修改成功", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.password_changed, Toast.LENGTH_SHORT).show();
             finish();
         });
     }

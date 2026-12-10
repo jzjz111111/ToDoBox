@@ -88,7 +88,7 @@ public class LoginActivity extends AppCompatActivity {
             if (success == null || !success) {
                 return;
             }
-            Toast.makeText(this, "登录成功", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.login_success, Toast.LENGTH_SHORT).show();
             startActivity(new Intent(this, MainActivity.class));
             finish();
         });
@@ -101,7 +101,7 @@ public class LoginActivity extends AppCompatActivity {
                 cbRememberPwd.isChecked()));
 
         btnRegister.setOnClickListener(v -> {
-            Toast.makeText(this, "即将跳转到注册页", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.jumping_to_register, Toast.LENGTH_SHORT).show();
             startActivity(new Intent(this, RegisterActivity.class));
         });
     }

@@ -69,14 +69,14 @@ public class LocationActivity extends AppCompatActivity {
             if (grantResults.length > 0) {
                 for (int result : grantResults) {
                     if (result != PackageManager.PERMISSION_GRANTED) {
-                        Toast.makeText(this, "必须同意所有权限才能使用本程序", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.permission_all_required, Toast.LENGTH_SHORT).show();
                         finish();
                         return;
                     }
                 }
                 initLocation(); // 权限同意 → 初始化定位
             } else {
-                Toast.makeText(this, "发生未知错误", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.unknown_error, Toast.LENGTH_SHORT).show();
                 finish();
             }
         }
@@ -96,7 +96,9 @@ public class LocationActivity extends AppCompatActivity {
             requestLocation(); // 启动定位
         } catch (Exception e) {
             e.printStackTrace();
-            Toast.makeText(this, "定位服务初始化失败：" + e.getMessage(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this,
+                    getString(R.string.location_init_failed, String.valueOf(e.getMessage())),
+                    Toast.LENGTH_SHORT).show();
         }
     }
     private void requestLocation() {
@@ -110,13 +112,13 @@ public class LocationActivity extends AppCompatActivity {
         public void onReceiveLocation(BDLocation location) {
             if (location == null || positionText == null) return;
             StringBuilder currentLocation = new StringBuilder();
-            currentLocation.append("纬度：").append(location.getLatitude()).append("\n");
-            currentLocation.append("经度：").append(location.getLongitude()).append("\n");
-            currentLocation.append("国家：").append(location.getCountry()).append("\n");
-            currentLocation.append("省：").append(location.getProvince()).append("\n");
-            currentLocation.append("市：").append(location.getCity()).append("\n");
-            currentLocation.append("区：").append(location.getDistrict()).append("\n");
-            currentLocation.append("街道：").append(location.getStreet()).append("\n");
+            currentLocation.append(getString(R.string.label_latitude)).append(location.getLatitude()).append("\n");
+            currentLocation.append(getString(R.string.label_longitude)).append(location.getLongitude()).append("\n");
+            currentLocation.append(getString(R.string.label_country)).append(location.getCountry()).append("\n");
+            currentLocation.append(getString(R.string.label_province)).append(location.getProvince()).append("\n");
+            currentLocation.append(getString(R.string.label_city)).append(location.getCity()).append("\n");
+            currentLocation.append(getString(R.string.label_district)).append(location.getDistrict()).append("\n");
+            currentLocation.append(getString(R.string.label_street)).append(location.getStreet()).append("\n");
             if (location.getLocType() == BDLocation.TypeGpsLocation||location.getLocType() == BDLocation.TypeNetWorkLocation) {
                navigateTo(location);
             }

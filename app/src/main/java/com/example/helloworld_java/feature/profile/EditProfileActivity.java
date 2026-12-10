@@ -70,7 +70,7 @@ public class EditProfileActivity extends AppCompatActivity {
             if (saved == null || !saved) {
                 return;
             }
-            Toast.makeText(this, "资料修改成功", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.profile_saved, Toast.LENGTH_SHORT).show();
             setResult(RESULT_OK, new Intent());
             finish();
         });

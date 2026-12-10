@@ -106,9 +106,11 @@ public class TaskEditorDialog extends DialogFragment {
         setupSpinners();
         populateData(savedInstanceState);
         builder.setView(view)
-                .setTitle(taskToEdit != null ? "编辑任务" : "添加任务")
-                .setPositiveButton("保存", null)
-                .setNegativeButton("取消", (dialog, id) -> dismiss());
+                .setTitle(taskToEdit != null
+                        ? R.string.dialog_title_edit_task
+                        : R.string.dialog_title_add_task)
+                .setPositiveButton(R.string.save, null)
+                .setNegativeButton(R.string.cancel, (dialog, id) -> dismiss());
         AlertDialog dialog = builder.create();
         dialog.setOnShowListener(dialogInterface -> {
             Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
@@ -299,12 +301,14 @@ public class TaskEditorDialog extends DialogFragment {
     }
     private void updateButtonTexts() {
         if (dueDate != null) {
-            btnSetDueDate.setText(String.format("截止日期：%s", dateFormatter.format(dueDate)));
+            btnSetDueDate.setText(getString(R.string.due_date_format,
+                    dateFormatter.format(dueDate)));
         } else {
             btnSetDueDate.setText(R.string.set_due_date);
         }
         if (reminderTime != null) {
-            btnSetReminder.setText(String.format("提醒时间：%s", datetimeFormatter.format(reminderTime)));
+            btnSetReminder.setText(getString(R.string.reminder_time_format,
+                    datetimeFormatter.format(reminderTime)));
         } else {
             btnSetReminder.setText(R.string.set_reminder_time);
         }

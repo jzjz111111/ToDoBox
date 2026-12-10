@@ -52,10 +52,10 @@ public class RegisterActivity extends AppCompatActivity {
         etRegisterAccount.setHint("6-12位账号（字母/数字）");
 
         etRegisterPwd.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        etRegisterPwd.setHint("8-16位密码（含字母和数字）");
+        etRegisterPwd.setHint(R.string.register_pwd_rule_hint);
 
         etRegisterConfirmPwd.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        etRegisterConfirmPwd.setHint("再次输入密码");
+        etRegisterConfirmPwd.setHint(R.string.register_confirm_hint);
     }
 
     private void initViewModel() {
@@ -75,7 +75,7 @@ public class RegisterActivity extends AppCompatActivity {
             if (success == null || !success) {
                 return;
             }
-            Toast.makeText(getApplicationContext(), "注册成功！即将返回登录页", Toast.LENGTH_SHORT).show();
+            Toast.makeText(getApplicationContext(), R.string.register_success, Toast.LENGTH_SHORT).show();
             finish();
         });
     }

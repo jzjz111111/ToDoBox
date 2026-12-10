@@ -112,6 +112,46 @@
     <string name="exact_alarm_not_needed">当前系统默认精确提醒，无需设置</string>
     <string name="unknown_version">未知</string>
 
+    <!-- 界面文案（从 Java 里搬出来） -->
+    <string name="please_login_first">请先登录</string>
+    <string name="profile_center">个人中心</string>
+    <string name="login_success">登录成功</string>
+    <string name="jumping_to_register">即将跳转到注册页</string>
+    <string name="register_pwd_rule_hint">8-16位密码（含字母和数字）</string>
+    <string name="register_confirm_hint">再次输入密码</string>
+    <string name="register_success">注册成功！即将返回登录页</string>
+    <string name="notification_permission_needed">需要开启通知权限才能接收任务提醒</string>
+    <string name="deleted_prefix">已删除：%1$s</string>
+    <string name="undo">撤销</string>
+    <string name="exact_alarm_dialog_title">让提醒准点响</string>
+    <string name="exact_alarm_dialog_message">任务已经保存好了。\n\n系统现在限制了「精确闹钟」，提醒可能会晚几分钟。允许之后，提醒会准点弹出。</string>
+    <string name="go_enable">去开启</string>
+    <string name="not_now">暂不</string>
+    <string name="dialog_title_edit_task">编辑任务</string>
+    <string name="dialog_title_add_task">添加任务</string>
+    <string name="save">保存</string>
+    <string name="cancel">取消</string>
+    <string name="minutes">分钟</string>
+    <string name="change_avatar">更换头像</string>
+    <string name="take_photo">拍照</string>
+    <string name="pick_from_gallery">从相册选择</string>
+    <string name="profile_saved">资料修改成功</string>
+    <string name="password_changed">密码修改成功</string>
+    <string name="due_date_format">截止日期：%1$s</string>
+    <string name="reminder_time_format">提醒时间：%1$s</string>
+
+    <!-- 地图页 -->
+    <string name="label_latitude">纬度：</string>
+    <string name="label_longitude">经度：</string>
+    <string name="label_country">国家：</string>
+    <string name="label_province">省：</string>
+    <string name="label_city">市：</string>
+    <string name="label_district">区：</string>
+    <string name="label_street">街道：</string>
+    <string name="permission_all_required">必须同意所有权限才能使用本程序</string>
+    <string name="unknown_error">发生未知错误</string>
+    <string name="location_init_failed">定位服务初始化失败：%1$s</string>
+
     <string-array name="priority_levels">
         <item>低优先级</item>
         <item>中优先级</item>

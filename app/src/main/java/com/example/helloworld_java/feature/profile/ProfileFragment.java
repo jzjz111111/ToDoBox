@@ -179,9 +179,9 @@ public class ProfileFragment extends Fragment {
     }
 
     private void showAvatarPickerDialog() {
-        String[] options = {"拍照", "从相册选择"};
+        String[] options = {getString(R.string.take_photo), getString(R.string.pick_from_gallery)};
         new AlertDialog.Builder(requireContext())
-                .setTitle("更换头像")
+                .setTitle(R.string.change_avatar)
                 .setItems(options, (dialog, which) -> {
                     if (which == 0) {
                         dispatchTakePhotoIntent();

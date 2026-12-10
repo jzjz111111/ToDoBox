@@ -71,7 +71,7 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
                 new ActivityResultContracts.RequestPermission(),
                 isGranted -> {
                     if (!isGranted) {
-                        Toast.makeText(requireContext(), "需要开启通知权限才能接收任务提醒", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(requireContext(), R.string.notification_permission_needed, Toast.LENGTH_SHORT).show();
                     }
                 }
         );
@@ -172,8 +172,10 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
     }
 
     private void showUndoBar(TodoTask task) {
-        Snackbar.make(requireView(), "已删除：" + task.getTitle(), Snackbar.LENGTH_LONG)
-                .setAction("撤销", v -> viewModel.restoreTask(task))
+        Snackbar.make(requireView(),
+                        getString(R.string.deleted_prefix, task.getTitle()),
+                        Snackbar.LENGTH_LONG)
+                .setAction(R.string.undo, v -> viewModel.restoreTask(task))
                 .show();
     }
 
@@ -208,15 +210,14 @@ public class HomeFragment extends Fragment implements TodoAdapter.OnTaskClickLis
 
     private void showExactAlarmPermissionDialog() {
         new AlertDialog.Builder(requireContext())
-                .setTitle("让提醒准点响")
-                .setMessage("任务已经保存好了。\n\n系统现在限制了「精确闹钟」，"
-                        + "提醒可能会晚几分钟。允许之后，提醒会准点弹出。")
-                .setPositiveButton("去开启", (dialog, which) -> {
+                .setTitle(R.string.exact_alarm_dialog_title)
+                .setMessage(R.string.exact_alarm_dialog_message)
+                .setPositiveButton(R.string.go_enable, (dialog, which) -> {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         startActivity(ReminderScheduler.buildExactAlarmPermissionIntent(requireContext()));
                     }
                 })
-                .setNegativeButton("暂不", null)
+                .setNegativeButton(R.string.not_now, null)
                 .show();
     }
 

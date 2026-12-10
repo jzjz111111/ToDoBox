@@ -1,6 +1,8 @@
 package com.example.helloworld_java.auth;
 
 import android.os.Bundle;
+
+import com.example.helloworld_java.ui.theme.ThemeManager;
 import android.text.InputType;
 import android.widget.Button;
 import android.widget.EditText;
@@ -33,6 +35,8 @@ public class RegisterActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
+        ThemeManager.applyTheme(this);
         setContentView(R.layout.activity_register);
         initViews();
         setEditTextProperties();

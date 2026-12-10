@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        深色模式下的主题色：调亮一档，深色背景上才看得清；
+        对应的文字颜色 on_primary 变成深色（见 values-night）。
+    -->
+    <color name="accent_teal">#3FA3AD</color>
+    <color name="accent_blue">#6FA8F5</color>
+    <color name="accent_purple">#B48CE0</color>
+    <color name="accent_orange">#E39A5C</color>
+
+    <color name="on_primary">#FF121212</color>
+
+    <color name="bottom_nav_selected">#3FA3AD</color>
+    <color name="bottom_nav_background">#FF1E1E1E</color>
+    <color name="primary_dark">#2A7C86</color>
+</resources>

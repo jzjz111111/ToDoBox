@@ -4,6 +4,7 @@ import android.app.Application;
 
 import com.example.helloworld_java.reminder.NotificationHelper;
 import com.example.helloworld_java.reminder.ReminderScheduler;
+import com.example.helloworld_java.ui.theme.ThemeManager;
 
 /**
  * 进程级入口：进程每次被创建（用户打开、系统为广播拉起）都会先走这里。
@@ -25,6 +26,9 @@ public class MyApp extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+
+        // 明暗模式必须在任何界面创建之前定下来，否则会先按系统默认值画一遍再闪一下
+        ThemeManager.applyNightMode(this);
 
         NotificationHelper.createNotificationChannel(this);
         ReminderScheduler.rescheduleAll(this);

@@ -4,6 +4,8 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+
+import com.example.helloworld_java.ui.theme.ThemeManager;
 import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,6 +37,8 @@ public class LocationActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
+        ThemeManager.applyTheme(this);
         // 必须在 setContentView 之前：布局里的 MapView 创建时就会用到地图 SDK
         BaiduMapInitializer.ensureInitialized(this);
         setContentView(R.layout.activity_location);

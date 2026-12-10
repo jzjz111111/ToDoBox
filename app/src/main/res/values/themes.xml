@@ -1,9 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
+    <!--
+        基础主题：Material3 DayNight，自带浅色/深色两套 surface / onSurface 配色。
+        我们只覆盖 colorPrimary（主题色）与 colorOnPrimary（主题色上的文字）。
+
+        为什么“换主题色”要靠不同的 style：
+        colorPrimary 是主题属性，同一时间只能有一个值；想在运行时换色，
+        只能换一整份主题（setTheme），让资源解析时取到不同的 colorPrimary。
+
+        为什么颜色资源要分 values / values-night：
+        android:background="?attr/colorPrimary" 这种写法会跟着当前主题走，
+        而 @color/accent_teal 在 values-night 里有一份更亮的值，
+        所以同名的资源在深色模式下自动变成另一套颜色。
+    -->
     <style name="Base.Theme.HelloWorldJava" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/accent_teal</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
     </style>
 
     <style name="Theme.HelloWorldJava" parent="Base.Theme.HelloWorldJava" />
+
+    <!-- 蓝色主题 -->
+    <style name="Theme.HelloWorldJava.Blue" parent="Base.Theme.HelloWorldJava">
+        <item name="colorPrimary">@color/accent_blue</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+    </style>
+
+    <!-- 紫色主题 -->
+    <style name="Theme.HelloWorldJava.Purple" parent="Base.Theme.HelloWorldJava">
+        <item name="colorPrimary">@color/accent_purple</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+    </style>
+
+    <!-- 橙色主题 -->
+    <style name="Theme.HelloWorldJava.Orange" parent="Base.Theme.HelloWorldJava">
+        <item name="colorPrimary">@color/accent_orange</item>
+        <item name="colorOnPrimary">@color/on_primary</item>
+    </style>
 </resources>

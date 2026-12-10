@@ -5,6 +5,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+
+import com.example.helloworld_java.ui.theme.ThemeManager;
 import android.view.MenuItem;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -53,6 +55,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
+        ThemeManager.applyTheme(this);
         setContentView(R.layout.activity_main);
         // 通知渠道已在 MyApp.onCreate 里创建（应用级初始化，不依赖本界面）
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

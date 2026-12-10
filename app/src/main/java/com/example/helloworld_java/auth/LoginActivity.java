@@ -2,6 +2,8 @@ package com.example.helloworld_java.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
+
+import com.example.helloworld_java.ui.theme.ThemeManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
@@ -40,6 +42,8 @@ public class LoginActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
+        ThemeManager.applyTheme(this);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
         adaptSystemBars();

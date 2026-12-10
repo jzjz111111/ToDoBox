@@ -3,6 +3,8 @@ package com.example.helloworld_java.auth;
 import android.annotation.SuppressLint;
 import android.content.Intent;
 import android.os.Bundle;
+
+import com.example.helloworld_java.ui.theme.ThemeManager;
 import android.os.Handler;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -22,6 +24,8 @@ public class SplashActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
+        ThemeManager.applyTheme(this);
         setContentView(R.layout.activity_splash);
         checkAutoLoginStatus();
     }

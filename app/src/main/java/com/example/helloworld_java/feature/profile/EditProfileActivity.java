@@ -2,6 +2,8 @@ package com.example.helloworld_java.feature.profile;
 
 import android.content.Intent;
 import android.os.Bundle;
+
+import com.example.helloworld_java.ui.theme.ThemeManager;
 import android.widget.Button;
 import android.widget.Toast;
 
@@ -29,6 +31,8 @@ public class EditProfileActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // 主题必须在 setContentView 之前应用：布局里的 ?attr/colorPrimary 是这时解析的
+        ThemeManager.applyTheme(this);
         setContentView(R.layout.activity_edit_profile);
         initViews();
         initViewModel(savedInstanceState);

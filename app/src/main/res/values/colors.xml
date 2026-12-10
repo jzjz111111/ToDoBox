@@ -7,4 +7,16 @@
     <color name="bottom_nav_background">#FFFFFF</color>
     <color name="primary_dark">#1A5D68</color>
 
+    <!--
+        四套主题色（浅色模式的值）。
+        真机上切换主题时，改的是主题里的 colorPrimary，不是这里的资源本身：
+        资源值固定，只有“当前用哪个主题”会变。
+    -->
+    <color name="accent_teal">#217681</color>
+    <color name="accent_blue">#1E5AA8</color>
+    <color name="accent_purple">#6A3EA1</color>
+    <color name="accent_orange">#B4551A</color>
+
+    <!-- 主题色上的文字（浅色模式：白色） -->
+    <color name="on_primary">#FFFFFFFF</color>
 </resources>

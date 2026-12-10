@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#4E6F6C"
+    android:background="?attr/colorPrimary"
     android:padding="24dp">
 
 
@@ -14,7 +14,7 @@
         android:layout_marginStart="4dp"
         android:layout_marginTop="4dp"
         android:text="@string/focus_pattern"
-        android:textColor="#000000"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="24sp"
         android:textStyle="bold"
         app:layout_constraintStart_toStartOf="parent"
@@ -25,7 +25,7 @@
         android:layout_width="280dp"
         android:layout_height="280dp"
         android:layout_marginTop="64dp"
-        app:backgroundColor="#E0E0E0"
+        app:backgroundColor="?attr/colorOutlineVariant"
         app:progressColor="#FF5722"
         app:textColor="#E7D849"
         app:strokeWidth="20dp"
@@ -43,7 +43,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
         android:text="@string/ready_to_start"
-        android:textColor="#000000"
+        android:textColor="?attr/colorOnSurface"
         android:textSize="16sp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintHorizontal_bias="0.5"
@@ -68,19 +68,19 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="16dp"
-            android:backgroundTint="#000000"
+            android:backgroundTint="?attr/colorPrimary"
             android:text="@string/start"
-            android:textColor="@color/white" />
+            android:textColor="?attr/colorOnPrimary" />
 
         <Button
             android:id="@+id/btn_pause"
             style="@style/Widget.Material3.Button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:backgroundTint="#000000"
+            android:backgroundTint="?attr/colorPrimary"
             android:enabled="false"
             android:text="@string/pause"
-            android:textColor="@color/white"
+            android:textColor="?attr/colorOnPrimary"
             android:layout_marginEnd="16dp"/>
 
         <Button
@@ -88,9 +88,9 @@
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:backgroundTint="@color/black"
+            android:backgroundTint="?attr/colorPrimary"
             android:text="@string/reset"
-            android:textColor="@color/white" />
+            android:textColor="?attr/colorOnPrimary" />
 
     </LinearLayout>
 
@@ -109,7 +109,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/today_finished"
-            android:textColor="@color/bottom_nav_unselected"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp" />
 
         <TextView
@@ -117,7 +117,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/count"
-            android:textColor="#000000"
+            android:textColor="?attr/colorOnSurface"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -125,7 +125,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/number_clock"
-            android:textColor="@color/bottom_nav_unselected"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp" />
 
     </LinearLayout>
